@@ -1,19 +1,3 @@
-<!-- Botão de retorno padrão no canto superior esquerdo -->
-<div style="position: absolute; top: 20px; left: 20px;">
-    <a href="index.php?controller=home&method=index"
-       style="
-           display: inline-block;
-           padding: 10px 15px;
-           background-color: white;
-           border: 1px solid black;
-           text-decoration: none;
-           color: black;
-           font-weight: bold;
-       ">
-        &#8592; Voltar
-    </a>
-</div>
-
 <?php if (!empty($dadosParaView['sucesso'])): ?>
     <div style="color: green; font-weight: bold; margin: 10px 220px;">
         <?= htmlspecialchars($dadosParaView['sucesso']) ?>

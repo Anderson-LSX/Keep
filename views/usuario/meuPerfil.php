@@ -29,7 +29,7 @@
     <p><strong>Idade:</strong> <?= htmlspecialchars($dadosParaView['idade']) ?> anos</p>
 
 
- <a href="index.php?controller=usuario&method=editarPerfil" class="btn editar">
+ <a href="index.php?controller=usuario&method=editarPerfil" class="btn-padrao">
   Editar
 </a>
 </div>

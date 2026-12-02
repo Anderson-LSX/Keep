@@ -122,7 +122,7 @@ function abrirModalApagarConta() {
       <input type="text" id="confirmaApagarConta" autocomplete="off" oninput="verificarConfirmacaoApagarConta()">
 
       <div class="acoes-modal">
-        <button type="button" onclick="document.getElementById('overlay').style.display='none';">Cancelar</button>
+        <button type="button" class="btn-outline" onclick="document.getElementById('overlay').style.display='none';">Cancelar</button>
         <button type="button" class="btn-perigo" id="btnConfirmarApagarConta" onclick="confirmarApagarConta()" disabled>Apagar</button>
       </div>
     </div>
@@ -144,9 +144,18 @@ function confirmarApagarConta() {
   window.location.href = 'index.php?controller=usuario&method=apagarContaConfirmada';
 }
 
+function ocultarTooltipMenu() {
+  const tooltip = document.querySelector(".menu-tooltip");
+  if (tooltip) {
+    tooltip.classList.remove("visivel", "perigo");
+  }
+}
+
 function toggleMenu() {
   const menu = document.querySelector(".menu-lateral-slide");
+  if (!menu) return;
   const estaRetraido = menu.classList.contains("retraido");
+  ocultarTooltipMenu();
 
   if (estaRetraido) {
     menu.classList.add("expandindo");
@@ -231,11 +240,15 @@ document.addEventListener("DOMContentLoaded", function() {
     const main = document.querySelector(".main-content");
     const footer = document.querySelector(".footer");
     const menu = document.querySelector(".menu-lateral-slide");
+    const logoTopo = document.querySelector(".logo-topo-pagina");
+    const btnSairTopo = document.querySelector(".btn-sair-topo");
 
     main.classList.add("fade-target");
     main.style.display = "none";
     footer.style.display = "none";
     menu.style.display = "none";
+    if (logoTopo) logoTopo.style.display = "none";
+    if (btnSairTopo) btnSairTopo.style.display = "none";
 
     function showStep() {
       if (step < totalSteps) {
@@ -272,7 +285,9 @@ document.addEventListener("DOMContentLoaded", function() {
                   // mostra layout com fade-in
                   main.style.display = "block";
                   footer.style.display = "block";
-                  menu.style.display = "block";
+                  menu.style.display = "";
+                  if (logoTopo) logoTopo.style.display = "";
+                  if (btnSairTopo) btnSairTopo.style.display = "";
 
                   setTimeout(() => {
                     main.classList.add("visible");
@@ -287,4 +302,83 @@ document.addEventListener("DOMContentLoaded", function() {
 
     showStep();
   }
+
+  /* Tooltip flutuante do menu lateral quando recolhido */
+  const menuLateral = document.querySelector(".menu-lateral-slide");
+  if (menuLateral) {
+    const tooltip = document.createElement("div");
+    tooltip.className = "menu-tooltip";
+    tooltip.setAttribute("role", "tooltip");
+    document.body.appendChild(tooltip);
+
+    const listaMenu = menuLateral.querySelector("ul");
+    const linksMenu = menuLateral.querySelectorAll("ul li a");
+
+    function mostrarTooltip(link) {
+      if (!menuLateral.classList.contains("retraido") || menuLateral.classList.contains("expandindo")) {
+        return;
+      }
+      const textoEl = link.querySelector("span");
+      const texto = textoEl ? textoEl.textContent.trim() : "";
+      if (!texto) return;
+
+      const rect = link.getBoundingClientRect();
+      tooltip.textContent = texto;
+      tooltip.style.top = (rect.top + rect.height / 2) + "px";
+      tooltip.style.left = (rect.right + 14) + "px";
+      tooltip.classList.toggle("perigo", link.closest("li")?.classList.contains("menu-item-sair") || false);
+      tooltip.classList.add("visivel");
+    }
+
+    linksMenu.forEach(link => {
+      link.addEventListener("mouseenter", () => mostrarTooltip(link));
+      link.addEventListener("focus", () => mostrarTooltip(link));
+      link.addEventListener("mouseleave", ocultarTooltipMenu);
+      link.addEventListener("blur", ocultarTooltipMenu);
+    });
+
+    if (listaMenu) {
+      listaMenu.addEventListener("scroll", ocultarTooltipMenu);
+    }
+  }
+
+  /* Destaque ativo nas listas de seções por âncora (ex.: Estatísticas) */
+  document.querySelectorAll(".menu-secoes").forEach(menuSecoes => {
+    if (menuSecoes.querySelector("[data-secao]")) return;
+
+    const links = Array.from(menuSecoes.querySelectorAll('a[href^="#"]'));
+    if (!links.length) return;
+
+    const secoes = links
+      .map(link => ({ link, alvo: document.querySelector(link.getAttribute("href")) }))
+      .filter(item => item.alvo);
+
+    function definirAtivo(linkAlvo) {
+      links.forEach(l => l.classList.toggle("ativo", l === linkAlvo));
+    }
+
+    const inicial = secoes.find(s => "#" + s.alvo.id === window.location.hash)?.link || links[0];
+    definirAtivo(inicial);
+
+    links.forEach(link => {
+      link.addEventListener("click", () => definirAtivo(link));
+    });
+
+    if (secoes.length) {
+      window.addEventListener("scroll", () => {
+        const noFim = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+        if (noFim) {
+          definirAtivo(secoes[secoes.length - 1].link);
+          return;
+        }
+        let atual = secoes[0].link;
+        for (const item of secoes) {
+          if (item.alvo.getBoundingClientRect().top <= 140) {
+            atual = item.link;
+          }
+        }
+        definirAtivo(atual);
+      }, { passive: true });
+    }
+  });
 });

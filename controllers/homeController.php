@@ -39,6 +39,7 @@ class homeController {
             'ultimasTarefasRealizadasTabela' => $ultimasTarefasRealizadasTabela 
         ];
 
-        include 'views/home/home.php';
+        // Devolve os dados ao index.php, que captura a view e a injeta no layout
+        return $dadosParaView;
     }
 }

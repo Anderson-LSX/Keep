@@ -32,37 +32,37 @@
     
     <!-- Card: Próximas Tarefas -->
     <div class="card-views-home">
-        <spam>Próximas Tarefas</spam>
+    <span>Próximas Tarefas</span>
         <p><?= isset($dadosParaView['proximasTarefasQtd']) ? $dadosParaView['proximasTarefasQtd'] : '0' ?></p>
     </div>
 
     <!-- Card: Tarefas Concluídas ult 30 dias -->
     <div class="card-views-home">
-        <spam>Tarefas concluídas nos últimos 30 dias</spam>
+        <span>Tarefas concluídas nos últimos 30 dias</span>
         <p><?= $dadosParaView['qtdConcluidasUlt30Dias'] ?? 0 ?></p>
     </div>
 
     <!-- Card: Total de tarefas cadastradas -->
     <div class="card-views-home">
-        <spam>Total de tarefas cadastradas</spam>
+        <span>Total de tarefas cadastradas</span>
         <p><?= $dadosParaView['totalTarefas'] ?? 0 ?></p>
     </div>
 
     <!-- Card: Tarefas com Alta Prioridade -->
     <div class="card-views-home">
-        <spam>Alta prioridade</spam>
+        <span>Alta prioridade</span>
         <p><?= $dadosParaView['tarefasAltaPrioridade'] ?? 0 ?></p>
     </div>
 
     <!-- Card: Tarefas Pendentes -->
     <div class="card-views-home">
-        <spam>Tarefas Pendentes</spam>
+        <span>Tarefas Pendentes</span>
         <p><?= $dadosParaView['tarefasPendentes'] ?? 0 ?></p>
     </div>
 
     <!-- Card: Tarefas Atrasadas -->
     <div class="card-views-home">
-        <spam>Tarefas atrasadas</spam>
+        <span>Tarefas atrasadas</span>
         <p><?= $dadosParaView['tarefasAtrasadas'] ?? 0 ?></p>
 
     </div>

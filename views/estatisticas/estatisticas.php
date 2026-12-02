@@ -1,10 +1,3 @@
-<!-- Botão de retorno padrão no canto superior esquerdo -->
-<div class="btn-voltar-topo">
-    <a class="btn-voltar" href="index.php?controller=home&method=index">
-        &#8592; Voltar
-    </a>
-</div>
-
 <!-- Cabeçalho da página -->
 <div class="card-headers">
 

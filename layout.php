@@ -57,20 +57,24 @@
         $_SESSION['show_splash'] = false; 
         endif; ?>
 
-        <nav class="menu-lateral-slide">
-            <div class="menu-tab" onclick="toggleMenu()">
-    <i class="bi bi-list icone-expandido"></i>
-    <i class="bi bi-three-dots-vertical icone-retraido"></i>
-</div>
+        <div class="logo-topo-pagina">
+            <img src="public/img/logo-2-do-it.png" alt="2Do it.">
+        </div>
 
-            <div class="titulo-menu">
-                <span class="logo-completa">
-                    <img src="public/img/logo-2-do-it.png" alt="2Do it.">
-                </span>
-                <span class="logo-reduzida">
-                    <img src="public/img/favicon-2-do-it.png" alt="2Do it">
-                </span>
-                
+        <a href="index.php?controller=auth&method=logout" class="btn-sair-topo">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Sair</span>
+        </a>
+
+        <nav class="menu-lateral-slide">
+            <div class="menu-topo">
+                <button type="button" class="menu-tab" onclick="toggleMenu()" aria-label="Alternar menu lateral">
+                    <span class="menu-tab-icone" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </span>
+                </button>
             </div>
             <ul>
                 <li><a href="#" onclick="abrirModal()">
@@ -79,25 +83,25 @@
                     </a>
                 </li>
 
-                <li><a href="index.php?controller=home&method=index">
+                <li><a href="index.php?controller=home&method=index" class="<?= ($controller ?? '') === 'home' ? 'ativo' : '' ?>">
                     <i class="bi bi-house"></i>
                     <span>Home</span>
                     </a>
                 </li>
 
-                <li><a href="index.php?controller=tarefa&method=gestaoTarefa">
+                <li><a href="index.php?controller=tarefa&method=gestaoTarefa" class="<?= ($controller ?? '') === 'tarefa' ? 'ativo' : '' ?>">
                     <i class="bi bi-card-checklist"></i>
                     <span>Minhas tarefas</span>
                     </a>
                 </li>
 
-                <li><a href="index.php?controller=estatisticas&method=estatisticas">
+                <li><a href="index.php?controller=estatisticas&method=estatisticas" class="<?= ($controller ?? '') === 'estatisticas' ? 'ativo' : '' ?>">
                     <i class="bi bi-bar-chart"></i>
                     <span>Estatísticas</span>
                     </a>
                 </li>
         
-                <li><a href="index.php?controller=perfil&method=meuPerfil">
+                <li><a href="index.php?controller=perfil&method=meuPerfil" class="<?= ($controller ?? '') === 'usuario' ? 'ativo' : '' ?>">
                     <i class="bi bi-person"></i>
                     <span>Perfil</span>
                     </a>
@@ -115,16 +119,9 @@
                     </a>
                 </li>
 
-                 <li><a href="index.php?controller=definicoes&method=definicoes">
+                <li class="menu-divisor"><a href="index.php?controller=definicoes&method=definicoes" class="<?= ($controller ?? '') === 'definicoes' ? 'ativo' : '' ?>">
                     <i class="bi bi-gear"></i>
                     <span>Definições</span>
-                    </a>
-                </li>
-
-                <li onmouseover="this.style.backgroundColor='#ff000090'; this.style.color='black'" onmouseout="this.style.backgroundColor='white'; this.style.color='black'">
-                <a href="index.php?controller=auth&method=logout">
-                    <i class="bi bi-box-arrow-right"></i>
-                    <span>Sair</span>
                     </a>
                 </li>
             </ul>

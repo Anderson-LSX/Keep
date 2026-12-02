@@ -26,7 +26,8 @@ class usuarioController {
                 'idade' => $usuario['USU_IDADE']
             ];
 
-            require_once __DIR__ . '/../views/usuario/meuPerfil.php';
+            // Devolve os dados ao index.php, que captura a view e a injeta no layout
+            return $dadosParaView;
         } else {
             echo "Usuário não encontrado.";
         }
@@ -55,7 +56,8 @@ class usuarioController {
                 'idade' => $usuario['USU_IDADE']
             ];
 
-            require_once __DIR__ . '/../views/usuario/editarPerfil.php';
+            // Devolve os dados ao index.php, que captura a view e a injeta no layout
+            return $dadosParaView;
         } else {
             echo "Usuário não encontrado.";
         }

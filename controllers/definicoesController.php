@@ -7,7 +7,8 @@ class definicoesController
         // Aqui você pode futuramente carregar dados, se necessário.
         $dadosParaView = []; // Inicialmente vazio
 
-        require_once __DIR__ . '/../views/definicoes/definicoes.php';
+        // Devolve os dados ao index.php, que captura a view e a injeta no layout
+        return $dadosParaView;
     }
 
     public function apagarConta()
