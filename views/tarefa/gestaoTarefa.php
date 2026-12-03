@@ -1,5 +1,5 @@
 <?php if (!empty($dadosParaView['sucesso'])): ?>
-    <div style="color: green; font-weight: bold; margin: 10px 220px;">
+    <div class="msg-sucesso msg-sucesso-topo">
         <?= htmlspecialchars($dadosParaView['sucesso']) ?>
     </div>
 <?php endif; ?>
@@ -34,7 +34,7 @@
             <th>Vencimento da Tarefa</th>
             <th>Prioridade</th>
             <th>Status</th>
-            <th style="text-align: center;">Ações</th>
+            <th class="th-centro">Ações</th>
         </tr>
     </thead>
     <tbody>

@@ -6,8 +6,7 @@ $direto = !isset($_SERVER['HTTP_X_REQUESTED_WITH']);
 <!-- Conteúdo da Nova Tarefa -->
 <?php if ($direto): ?>
     <!-- Botão X para fechar quando acessada diretamente -->
-    <a href="index.php?controller=tarefa&method=gestaoTarefa" 
-       style="position: absolute; top: 10px; right: 15px; text-decoration: none; font-size: 20px; font-weight: bold; color: #000;">
+    <a href="index.php?controller=tarefa&method=gestaoTarefa">
         X
     </a>
 <?php endif; ?>
@@ -18,13 +17,13 @@ $direto = !isset($_SERVER['HTTP_X_REQUESTED_WITH']);
 
 <!-- Mensagem de erro, se existir -->
 <?php if (!empty($dadosParaView['erro'])): ?>
-    <div style="color: red; font-weight: bold; margin-bottom: 15px;">
+    <div class="msg-erro msg-erro-form">
         <?= htmlspecialchars($dadosParaView['erro']) ?>
     </div>
 <?php endif; ?>
 
 <!-- Formulário de Nova Tarefa -->
-<form method="POST" action="index.php?controller=tarefa&method=salvar" class="modal-form" style="margin-top: 20px;">
+<form method="POST" action="index.php?controller=tarefa&method=salvar" class="modal-form">
 
     <!-- Campo: Título da Tarefa -->
     <label for="titulo">Título da tarefa*</label><br>
@@ -67,12 +66,7 @@ $direto = !isset($_SERVER['HTTP_X_REQUESTED_WITH']);
     <textarea 
         id="descricao" 
         name="descricao"
-        placeholder="<?= isset($dadosParaView['descricaoPlaceholder']) ? htmlspecialchars($dadosParaView['descricaoPlaceholder']) : '' ?>" 
-        style="
-            height: 80px;  
-            resize: none;   
-            overflow-y: auto; 
-        "
+        placeholder="<?= isset($dadosParaView['descricaoPlaceholder']) ? htmlspecialchars($dadosParaView['descricaoPlaceholder']) : '' ?>"
         maxlength="280"><?= isset($dadosParaView['descricaoConteudo']) ? htmlspecialchars($dadosParaView['descricaoConteudo']) : '' ?></textarea>
 
     <!-- Botão Salvar -->

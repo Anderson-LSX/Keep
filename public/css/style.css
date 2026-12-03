@@ -1449,3 +1449,16 @@ body:has(.menu-lateral-slide ~ .main-content) .footer p {
     margin-top: 0;
     margin-bottom: 0;
 }
+
+
+/*================== gestão de tarefas ==================*/
+
+/* Mensagem de sucesso no topo da página, alinhada às margens dos cards (usar junto com .msg-sucesso) */
+.msg-sucesso-topo {
+    margin: 10px var(--margem-dir, 220px) 10px var(--margem-esq, 250px);
+}
+
+/* Cabeçalho de coluna centralizado (coluna Ações, acima dos botões) */
+.tabela-tarefas th.th-centro {
+    text-align: center;
+}
