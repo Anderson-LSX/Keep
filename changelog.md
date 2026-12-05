@@ -1,7 +1,15 @@
 \# Changelog
+
+## [0.2.0] - 2026-12-05
+### Alterado
+\* Renomeação do projeto/repositório de \`LSX-2DoIt.\` para \`Keep\` (correção de falha em APIs e ferramentas de leitura causada pelo ponto final na URL).
+\* Extração de CSS inline das views e scripts para \`styles.css\`, sem perda de funcionalidade.
+\* Adequação das páginas antigas ao novo padrão visual dos cards.
+\* Reestilização de objetos visuais da home, incluindo o botão sair.
+
 ## [0.1.1] - 2026-12-01
 ### Alterado
-\* Refatoração visual da interface:
+\* Continuidade da refatoração visual da interface:
 - Redesign e padronização dos cards.
 - Atualização do menu lateral de navegação.
 - Reestilização dos botões de ação.
