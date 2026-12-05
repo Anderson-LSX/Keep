@@ -24,7 +24,7 @@
 <!-- Um futuro card interativo-->
     <div class="card-interativo">Naquela direção 👈 vive um Chapeleiro. E naquela outra direção 👉 vive uma Lebre de Março. Visite qualquer um dos dois: ambos são loucos. 😸😹🐈</div>
 <!-- Linha divisória 
-<div style="height: 1px; background-color: black; margin-bottom: 10px; margin-left: 220px; margin-right: 220px;"></div>
+
 -->
 
 <!-- DIV PAI dos Cards estatísticos -->
@@ -74,7 +74,7 @@
     <hr><br>
     <?php if (!empty($dadosParaView['proximasTarefasTabela'])): ?>
         <table class="tabela-tarefas">
-        <!-- border="1" cellpadding="5" cellspacing="0" style="width: 100%; border-collapse: collapse;"-->
+        
             <thead>
                 <tr>
                     <th>ID</th><th>Título</th><th>Tipo</th><th>Prioridade</th><th>Início</th><th>Fim</th><th>Status</th>

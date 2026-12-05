@@ -3,12 +3,12 @@
 function abrirModal() {
   // Exibe overlay
   const overlay = document.getElementById('overlay');
-  overlay.style.display = 'flex';
+  overlay.classList.add('aberto');
 
   // Limpa conteúdo anterior (evita duplicação)
   const modal = document.getElementById('modalContent');
   // Corrigido: X apenas fecha o modal, sem redirecionar
-  modal.innerHTML = '<span onclick="document.getElementById(\'overlay\').style.display=\'none\';" style="cursor:pointer; position:absolute; top:10px; right:15px; font-size:20px; font-weight:bold; color:#000;">X</span>';
+  modal.innerHTML = '<span onclick="document.getElementById(\'overlay\').classList.remove(\'aberto\');" class="modal-fechar">X</span>';
 
   // Carrega conteúdo da página via fetch
   fetch('index.php?controller=novaTarefa&method=novaTarefa', {
@@ -19,68 +19,64 @@ function abrirModal() {
     modal.innerHTML += html;
   })
   .catch(err => {
-    modal.innerHTML += "<p style='color:red;'>Erro ao carregar conteúdo.</p>";
+    modal.innerHTML += "<p class='msg-erro'>Erro ao carregar conteúdo.</p>";
   });
 
   // Fecha ao clicar fora do card (overlay)
   overlay.onclick = function(e) {
     if (e.target === overlay) {
-      overlay.style.display = 'none';
+      overlay.classList.remove('aberto');
     }
   };
 }
 
 function abrirModalVer(taskId) {
   const overlay = document.getElementById('overlay');
-  overlay.style.display = 'flex';
+  overlay.classList.add('aberto');
   const modal = document.getElementById('modalContent');
-  modal.innerHTML = '<span onclick="document.getElementById(\'overlay\').style.display=\'none\';" style="cursor:pointer; position:absolute; top:10px; right:15px; font-size:20px; font-weight:bold; color:#000;">X</span>';
+  modal.innerHTML = '<span onclick="document.getElementById(\'overlay\').classList.remove(\'aberto\');" class="modal-fechar">X</span>';
 
   fetch('index.php?controller=tarefa&method=detalhesTarefa&task_id=' + taskId, {
     headers: { 'X-Requested-With': 'XMLHttpRequest' }
   })
     .then(response => response.text())
     .then(html => { modal.innerHTML += html; })
-    .catch(err => { modal.innerHTML += "<p style='color:red;'>Erro ao carregar detalhes da tarefa.</p>"; });
+    .catch(err => { modal.innerHTML += "<p class='msg-erro'>Erro ao carregar detalhes da tarefa.</p>"; });
 
-  overlay.onclick = function(e) { if (e.target === overlay) overlay.style.display = 'none'; };
+  overlay.onclick = function(e) { if (e.target === overlay) overlay.classList.remove('aberto'); };
 }
 
 function abrirModalEditar(taskId) {
   const overlay = document.getElementById('overlay');
-  overlay.style.display = 'flex';
+  overlay.classList.add('aberto');
   const modal = document.getElementById('modalContent');
-  modal.innerHTML = '<span onclick="document.getElementById(\'overlay\').style.display=\'none\';" style="cursor:pointer; position:absolute; top:10px; right:15px; font-size:20px; font-weight:bold; color:#000;">X</span>';
+  modal.innerHTML = '<span onclick="document.getElementById(\'overlay\').classList.remove(\'aberto\');" class="modal-fechar">X</span>';
 
   fetch('index.php?controller=tarefa&method=editarTarefa&task_id=' + taskId, {
     headers: { 'X-Requested-With': 'XMLHttpRequest' }
   })
     .then(response => response.text())
     .then(html => { modal.innerHTML += html; })
-    .catch(err => { modal.innerHTML += "<p style='color:red;'>Erro ao carregar edição da tarefa.</p>"; });
+    .catch(err => { modal.innerHTML += "<p class='msg-erro'>Erro ao carregar edição da tarefa.</p>"; });
 
-  overlay.onclick = function(e) { if (e.target === overlay) overlay.style.display = 'none'; };
+  overlay.onclick = function(e) { if (e.target === overlay) overlay.classList.remove('aberto'); };
 }
 
 function abrirModalApagar(taskId) {
   const overlay = document.getElementById('overlay');
-  overlay.style.display = 'flex';
+  overlay.classList.add('aberto');
   const modal = document.getElementById('modalContent');
   modal.innerHTML = `
-    <h2>Tem certeza?</h2>
-    <p>Esta ação não pode ser desfeita.</p>
-    <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
-      <button onclick="document.getElementById('overlay').style.display='none';"
-              style="background-color:#c00; color:#fff; padding:10px 20px; border:none; cursor:pointer;">
-        Cancelar
-      </button>
-      <button onclick="confirmarApagar(${taskId})"
-              style="background-color:green; color:#fff; padding:10px 20px; border:none; cursor:pointer;">
-        Confirmar
-      </button>
+    <div class="modal-form">
+      <h2>Tem certeza?</h2>
+      <p>Esta ação não pode ser desfeita.</p>
+      <div class="acoes-modal">
+        <button type="button" class="btn-outline" onclick="document.getElementById('overlay').classList.remove('aberto');">Cancelar</button>
+        <button type="button" class="btn-perigo" onclick="confirmarApagar(${taskId})">Confirmar</button>
+      </div>
     </div>
   `;
-  overlay.onclick = function(e) { if (e.target === overlay) overlay.style.display = 'none'; };
+  overlay.onclick = function(e) { if (e.target === overlay) overlay.classList.remove('aberto'); };
 }
 
 function confirmarApagar(taskId) {
@@ -94,12 +90,12 @@ function confirmarApagar(taskId) {
   })
   .then(response => response.text())
   .then(html => {
-    document.getElementById('overlay').style.display = 'none';
+    document.getElementById('overlay').classList.remove('aberto');
     location.reload();
   })
   .catch(err => {
     document.getElementById('modalContent').innerHTML =
-      "<p style='color:red;'>Erro ao apagar tarefa.</p>";
+      "<p class='msg-erro'>Erro ao apagar tarefa.</p>";
   });
 }
 
@@ -111,7 +107,7 @@ const PALAVRA_CONFIRMA_APAGAR_CONTA = 'Desaparecer como o Gato';
 
 function abrirModalApagarConta() {
   const overlay = document.getElementById('overlay');
-  overlay.style.display = 'flex';
+  overlay.classList.add('aberto');
   const modal = document.getElementById('modalContent');
   modal.innerHTML = `
     <div class="modal-form">
@@ -122,12 +118,12 @@ function abrirModalApagarConta() {
       <input type="text" id="confirmaApagarConta" autocomplete="off" oninput="verificarConfirmacaoApagarConta()">
 
       <div class="acoes-modal">
-        <button type="button" class="btn-outline" onclick="document.getElementById('overlay').style.display='none';">Cancelar</button>
+        <button type="button" class="btn-outline" onclick="document.getElementById('overlay').classList.remove('aberto');">Cancelar</button>
         <button type="button" class="btn-perigo" id="btnConfirmarApagarConta" onclick="confirmarApagarConta()" disabled>Apagar</button>
       </div>
     </div>
   `;
-  overlay.onclick = function(e) { if (e.target === overlay) overlay.style.display = 'none'; };
+  overlay.onclick = function(e) { if (e.target === overlay) overlay.classList.remove('aberto'); };
   document.getElementById('confirmaApagarConta').focus();
 }
 
@@ -165,11 +161,11 @@ function toggleMenu() {
       if (e.propertyName === "width") {
         menu.removeEventListener("transitionend", aoTerminarExpandir);
         const spans = menu.querySelectorAll("a span");
-        spans.forEach(span => { span.style.opacity = "0"; });
+        spans.forEach(span => { span.classList.add('opacidade-zero'); });
         menu.classList.remove("expandindo");
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
-            spans.forEach(span => { span.style.opacity = ""; });
+            spans.forEach(span => { span.classList.remove('opacidade-zero'); });
           });
         });
       }
@@ -193,11 +189,11 @@ function togglelogo() {
       if (e.propertyName === "width") {
         menu.removeEventListener("transitionend", aoTerminarExpandir);
         const spans = menu.querySelectorAll("a span");
-        spans.forEach(span => { span.style.opacity = "0"; });
+        spans.forEach(span => { span.classList.add('opacidade-zero'); });
         menu.classList.remove("expandindo");
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
-            spans.forEach(span => { span.style.opacity = ""; });
+            spans.forEach(span => { span.classList.remove('opacidade-zero'); });
           });
         });
       }
@@ -244,20 +240,20 @@ document.addEventListener("DOMContentLoaded", function() {
     const btnSairTopo = document.querySelector(".btn-sair-topo");
 
     main.classList.add("fade-target");
-    main.style.display = "none";
-    footer.style.display = "none";
-    menu.style.display = "none";
-    if (logoTopo) logoTopo.style.display = "none";
-    if (btnSairTopo) btnSairTopo.style.display = "none";
+    main.classList.add("splash-oculto");
+    footer.classList.add("splash-oculto");
+    menu.classList.add("splash-oculto");
+    if (logoTopo) logoTopo.classList.add("splash-oculto");
+    if (btnSairTopo) btnSairTopo.classList.add("splash-oculto");
 
     function showStep() {
       if (step < totalSteps) {
         // mostra ícone
-        boxes[step].style.opacity = 1;
+        boxes[step].classList.add("visible");
 
         // mostra frase correspondente (inclusive a primeira)
         msgEl.textContent = messages[step];
-        msgEl.style.opacity = 1;
+        msgEl.classList.add("visible");
 
         // atualiza barra
         progressBar.style.width = ((step + 1) / totalSteps) * 100 + "%";
@@ -267,27 +263,26 @@ document.addEventListener("DOMContentLoaded", function() {
       } else {
         // terminou carregamento → fade-out do loading
         setTimeout(() => {
-          loading.style.opacity = 0;
+          loading.classList.remove("visible");
           setTimeout(() => {
-            loading.style.display = "none";
+            loading.classList.add("splash-oculto");
 
             // mostra bem-vindo com fade-in
-            welcome.style.display = "flex";
             setTimeout(() => {
-              welcome.style.opacity = 1;
+              welcome.classList.add("visible");
 
               // depois fade-out do bem-vindo
               setTimeout(() => {
-                welcome.style.opacity = 0;
+                welcome.classList.remove("visible");
                 setTimeout(() => {
-                  splash.style.display = "none";
+                  splash.classList.add("splash-oculto");
 
                   // mostra layout com fade-in
-                  main.style.display = "block";
-                  footer.style.display = "block";
-                  menu.style.display = "";
-                  if (logoTopo) logoTopo.style.display = "";
-                  if (btnSairTopo) btnSairTopo.style.display = "";
+                  main.classList.remove("splash-oculto");
+                  footer.classList.remove("splash-oculto");
+                  menu.classList.remove("splash-oculto");
+                  if (logoTopo) logoTopo.classList.remove("splash-oculto");
+                  if (btnSairTopo) btnSairTopo.classList.remove("splash-oculto");
 
                   setTimeout(() => {
                     main.classList.add("visible");

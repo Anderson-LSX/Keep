@@ -357,24 +357,28 @@ body {
     font-size: 14px;
     font-weight: 500;
     line-height: 20px;
-    color: var(--cor-primaria-suave);
+    /* Estado normal: o antigo visual de hover (tom suave de perigo + contorno fino) */
+    color: var(--cor-perigo);
+    background-color: rgba(156, 0, 0, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(156, 0, 0, 0.18);
     transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-sair-topo i {
     font-size: 18px;
-    color: var(--cor-primaria-suave);
+    color: var(--cor-perigo);
     transition: color 0.2s ease;
 }
 
+/* Hover: um degrau mais forte que o normal (fundo e contorno), para sinalizar que é clicável */
 .btn-sair-topo:hover {
-    background-color: rgba(156, 0, 0, 0.08);
-    color: var(--cor-perigo);
-    box-shadow: inset 0 0 0 1px rgba(156, 0, 0, 0.18);
+    background-color: rgba(156, 0, 0, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(156, 0, 0, 0.30);
 }
 
-.btn-sair-topo:hover i {
-    color: var(--cor-perigo);
+/* Clique: mais um degrau, no mesmo padrão dos botões do site (hover mais claro, active mais escuro) */
+.btn-sair-topo:active {
+    background-color: rgba(156, 0, 0, 0.20);
 }
 
 /*================== cards ==================*/
@@ -864,6 +868,11 @@ spam {
     align-items: center;
     z-index: 100;
  }
+ /* Overlay aberto (classe alternada pelo script.js ao abrir/fechar os modais) */
+ #overlay.aberto {
+    display: flex;
+ }
+
  /* Conteúdo do modal */
 #modalContent {
     font-size: 14px;
@@ -876,6 +885,18 @@ spam {
     box-shadow: 0 4px 10px rgba(0,0,0,0.3);
     z-index: 101;
 }
+
+  /* X de fechar no canto superior direito do modal
+     (é um <span> clicável, inserido pelo script.js em cada modal) */
+  #modalContent .modal-fechar {
+      cursor: pointer;          /* mostra a "mãozinha" ao passar o mouse */
+      position: absolute;       /* posicionado em relação ao #modalContent */
+      top: 10px;
+      right: 15px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #000;
+  }
 
   /* Estilo único para o conteúdo (formulário) de todos os modais */
   .modal-form label {
@@ -999,6 +1020,12 @@ spam {
   transition: width 2s ease;
 }
 
+/* Estados "ligados" dos ícones e da frase do loading (classe alternada pelo script.js) */
+.icon-box.visible,
+#loading-message.visible {
+  opacity: 1;
+}
+
 /* Card da animação (loading-screen) */
 #loading-screen {
   background-color: #FFFFFF;
@@ -1057,6 +1084,19 @@ spam {
 /* Esconde elemento (alternado via classList no JS) */
 .oculto {
     display: none;
+}
+
+/* Esconde áreas do layout durante a splash (alternado via classList no JS).
+   !important porque o layout define display em regras mais específicas
+   (ex.: .footer e .menu-lateral-slide) e o inline antigo vencia todas elas */
+.splash-oculto {
+    display: none !important;
+}
+
+/* Zera a opacidade por um instante para reiniciar a transição dos textos
+   do menu lateral (alternado via JS) */
+.opacidade-zero {
+    opacity: 0 !important;
 }
 
 /* Espaçamento inferior dos campos */
@@ -1246,6 +1286,12 @@ input[type="checkbox"]:checked + .switch::before {
     margin-top: 20px;
 }
 
+/* Botão ou link estilizado como botão que precisa de afastamento do texto acima
+   (usar junto com .btn-padrao). Ex.: "Ir para o login" na tela de senha redefinida */
+.btn-afastado {
+    margin-top: 20px;
+}
+
 /* Bloco de links no rodapé do card de login (esqueci a senha / cadastro) */
 .card-login-links {
     margin-top: 20px;
@@ -1377,6 +1423,28 @@ body:has(.menu-lateral-slide ~ .main-content)::before {
 
 body:has(.menu-lateral-slide.retraido ~ .main-content)::before {
     left: 104px;   /* 20px de margem + 64px do menu recolhido + 20px de respiro */
+}
+
+/* Moldura em relevo ("card invertido"): a borda e a sombra dos cards aplicadas na borda interna da moldura branca.
+   Desenhada acima do conteúdo (z-index 2) para que os cards, ao rolar, não cubram a linha; a sombra interna
+   dá a impressão de que a moldura está elevada sobre o fundo cinza. Sem fundo e sem cliques (só decoração). */
+html:has(.menu-lateral-slide ~ .main-content)::before {
+    content: "";
+    position: fixed;
+    top: 80px;
+    left: 250px;   /* mesma geometria da caixa cinza (body::before) */
+    right: 20px;
+    bottom: 40px;
+    border: 1px solid var(--cor-fundo-ativo);  /* mesma cor da borda dos cards */
+    border-radius: 20px;
+    box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.05);  /* mesma sombra dos cards, voltada para dentro */
+    transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+    z-index: 2;
+}
+
+html:has(.menu-lateral-slide.retraido ~ .main-content)::before {
+    left: 104px;
 }
 
 /* Faixa branca fixa no topo (80px): impede que o conteúdo rolado invada a área superior */
