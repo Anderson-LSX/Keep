@@ -1,54 +1,21 @@
-<!-- Card centralizado -->
-<div style="
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    border: 1px solid black;
-    padding: 30px;
-    background: white;
-    width: 90%;
-    max-width: 400px;
-    box-sizing: border-box;
-    text-align: center;
-">
+<?php
+// View do modal de confirmação para apagar a conta.
+// É carregada via fetch pelo script.js (abrirModalApagarConta) e injetada no #modalContent do layout.
+// A palavra de confirmação vem do controller (definicoesController::apagarConta).
+$palavraConfirmacao = $dadosParaView['palavraConfirmacao'] ?? '';
+?>
 
-    <h2 style="margin-bottom: 20px;">Confirmar exclusão da conta</h2>
-    <p style="margin-bottom: 30px;">
-        Tem certeza que deseja apagar sua conta?<br>
-        Esta ação <strong>não pode ser desfeita</strong>.
-    </p>
+<div class="modal-form">
+    <h2>Pronto para virar fumaça?</h2>
+    <p>"Assim como o Gato de Cheshire, seus dados vão sumir sem deixar vestígios (nem mesmo o sorriso)."</p>
 
-    <div style="display: flex; justify-content: center; gap: 20px;">
-        <a href="index.php?controller=definicoes&method=definicoes" 
-           style="
-               padding: 10px 20px;
-               border: 1px solid black;
-               background-color: white;
-               font-weight: bold;
-               text-decoration: none;
-               cursor: pointer;
-               flex: 1;
-               max-width: 120px;
-               text-align: center;
-           ">
-            Cancelar
-        </a>
+    <label for="confirmaApagarConta">Digite <strong><?= htmlspecialchars($palavraConfirmacao) ?></strong> para confirmar:</label>
+    <input type="text" id="confirmaApagarConta" autocomplete="off"
+           data-palavra="<?= htmlspecialchars($palavraConfirmacao) ?>"
+           oninput="verificarConfirmacaoApagarConta()">
 
-        <a href="index.php?controller=usuario&method=apagarContaConfirmada" 
-           style="
-               padding: 10px 20px;
-               border: none;
-               background-color: red;
-               color: white;
-               font-weight: bold;
-               text-decoration: none;
-               cursor: pointer;
-               flex: 1;
-               max-width: 120px;
-               text-align: center;
-           ">
-            Apagar
-        </a>
+    <div class="acoes-modal">
+        <button type="button" class="btn-outline" onclick="document.getElementById('overlay').classList.remove('aberto');">Cancelar</button>
+        <button type="button" class="btn-perigo" id="btnConfirmarApagarConta" onclick="confirmarApagarConta()" disabled>Apagar</button>
     </div>
 </div>

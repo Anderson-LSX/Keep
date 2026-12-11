@@ -19,43 +19,6 @@
 
     <body>
 
-        <!-- Splash -->
-        <?php if(isset($_SESSION['show_splash']) && $_SESSION['show_splash'] === true): ?> 
-        <div id="splash">
-            <div id="loading-screen" class="visible">
-                <img src="public/img/logo-2-do-it.png" alt="Logo" class="logo">
-                <p>Um momento enquanto preparamos tudo...</p>
-                <br><br>
-
-                <div class="icons">
-                    <div class="icon-box"><i class="bi bi-stickies"></i></div>
-                    <div class="icon-box"><i class="bi bi-emoji-laughing"></i></div>
-                    <div class="icon-box"><i class="bi bi-bookmark-check"></i></div>
-                    <div class="icon-box"><i class="bi bi-pin-angle"></i></div>
-                    <div class="icon-box"><i class="bi bi-stars"></i></div>
-                </div>
-            
-
-            <!-- Barra de progresso -->
-            <div class="progress">
-                <div class="progress-bar"></div>
-            </div>
-
-            <!-- Frases abaixo do loading -->
-            <div class="loading-texts">
-                <p id="loading-message"></p>
-            </div>
-        </div>
-            
-            <div id="welcome-screen">
-                <p>Bem-vindo</p>
-            </div>
-    </div>
-
-        <?php 
-        // reseta a flag para não repetir
-        $_SESSION['show_splash'] = false; 
-        endif; ?>
 
         <div class="logo-topo-pagina">
             <img src="public/img/logo-2-do-it.png" alt="2Do it.">
@@ -136,6 +99,150 @@
             ?>
             <div class="area-segura"></div>
         </div>
+
+        <!-- Skeleton: exibição breve após o login, só para simular o carregamento da página.
+             Reproduz a home: mesmas classes e mesma quantidade de objetos (cabeçalho, card interativo,
+             6 cards numéricos e 3 cards de tabela). Para mostrar em todas as páginas, remova a condição da flag. -->
+        <?php if (isset($_SESSION['show_skeleton']) && $_SESSION['show_skeleton'] === true): ?>
+        <div class="skeleton-pagina" aria-hidden="true">
+
+            <div class="card-headers">
+                <div class="skeleton-linha skeleton-h1"></div>
+            </div>
+
+            <div class="card-interativo">
+                <div class="skeleton-linha skeleton-texto"></div>
+                <div class="skeleton-linha skeleton-texto skeleton-linha-curta skeleton-extra"></div>
+            </div>
+
+            <div class="card-views-home-father">
+                <div class="card-views-home">
+                    <span class="skeleton-linha skeleton-rotulo"></span>
+                    <p><span class="skeleton-linha skeleton-numero"></span></p>
+                </div>
+                <div class="card-views-home">
+                    <span class="skeleton-linha skeleton-rotulo"></span>
+                    <span class="skeleton-linha skeleton-rotulo skeleton-rotulo-curto"></span>
+                    <span class="skeleton-linha skeleton-rotulo skeleton-rotulo-curto skeleton-extra"></span>
+                    <p><span class="skeleton-linha skeleton-numero"></span></p>
+                </div>
+                <div class="card-views-home">
+                    <span class="skeleton-linha skeleton-rotulo"></span>
+                    <span class="skeleton-linha skeleton-rotulo skeleton-rotulo-curto skeleton-extra"></span>
+                    <p><span class="skeleton-linha skeleton-numero"></span></p>
+                </div>
+                <div class="card-views-home">
+                    <span class="skeleton-linha skeleton-rotulo"></span>
+                    <p><span class="skeleton-linha skeleton-numero"></span></p>
+                </div>
+                <div class="card-views-home">
+                    <span class="skeleton-linha skeleton-rotulo"></span>
+                    <p><span class="skeleton-linha skeleton-numero"></span></p>
+                </div>
+                <div class="card-views-home">
+                    <span class="skeleton-linha skeleton-rotulo"></span>
+                    <p><span class="skeleton-linha skeleton-numero"></span></p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="skeleton-linha skeleton-subtitulo"></div>
+                <hr><br>
+                <table class="tabela-tarefas">
+                    <thead>
+                        <tr>
+                            <th class="skeleton-col-id"><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th class="skeleton-col-titulo"><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php for ($i = 0; $i < 6; $i++): ?>
+                        <tr>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                        </tr>
+                        <?php endfor; ?>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="skeleton-linha skeleton-subtitulo"></div>
+                <hr><br>
+                <table class="tabela-tarefas">
+                    <thead>
+                        <tr>
+                            <th class="skeleton-col-id"><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th class="skeleton-col-titulo"><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php for ($i = 0; $i < 3; $i++): ?>
+                        <tr>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                        </tr>
+                        <?php endfor; ?>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="skeleton-linha skeleton-subtitulo"></div>
+                <hr><br>
+                <table class="tabela-tarefas">
+                    <thead>
+                        <tr>
+                            <th class="skeleton-col-id"><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th class="skeleton-col-titulo"><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                            <th><div class="skeleton-linha skeleton-celula-cab"></div></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php for ($i = 0; $i < 3; $i++): ?>
+                        <tr>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                            <td><div class="skeleton-linha skeleton-celula"></div></td>
+                        </tr>
+                        <?php endfor; ?>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+        <?php
+        // reseta a flag para não repetir
+        $_SESSION['show_skeleton'] = false;
+        endif; ?>
 
         <!-- Footer fixo -->
         <footer class="footer">

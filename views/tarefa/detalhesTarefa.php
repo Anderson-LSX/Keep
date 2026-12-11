@@ -3,39 +3,10 @@ if (!isset($dadosParaView)) {
     echo "ERRO: dadosParaView não está definido.";
     exit;
 }
-
-// Detecta se está sendo carregada diretamente (fora do modal via fetch)
-$direto = !isset($_SERVER['HTTP_X_REQUESTED_WITH']);
 ?>
 
-<?php if ($direto): ?>
-    <!-- Breadcrumb -->
-    <div style="margin-left: 220px; margin-right: 220px; margin-top: 40px; margin-bottom: 10px;">
-        <p style="font-size: 14px; color: #555;">
-            <a href="index.php?controller=home&method=index" style="text-decoration: none; color: #555;">
-                Home
-            </a> &gt; 
-            <a href="index.php?controller=tarefa&method=gestaoTarefa" style="text-decoration: none; color: #555;">
-                Minhas tarefas
-            </a> &gt; 
-            Detalhes
-        </p>
-    </div>
-
-    <!-- Card principal -->
-    <div style="border: 1px solid black; padding: 20px; margin-left: 220px; margin-right: 220px; margin-bottom: 20px; position: relative;">
-        <!-- Botão X para voltar -->
-        <a href="index.php?controller=tarefa&method=gestaoTarefa" 
-           style="position: absolute; top: 10px; right: 15px; text-decoration: none; font-size: 20px; font-weight: bold; color: #000;">
-            X
-        </a>
-
-        <!-- Título -->
-        <h1>Detalhes</h1>
-<?php else: ?>
-    <!-- Quando for modal, título simples -->
-    <h2>Detalhes da Tarefa</h2>
-<?php endif; ?>
+<!-- Conteúdo do modal "Ver" (carregado via fetch pelo script.js - abrirModalVer) -->
+<h2>Detalhes da Tarefa</h2>
 
 <!-- Exibição dos campos -->
 <p><strong>Título:</strong> <?= htmlspecialchars($dadosParaView['titulo'] ?? '') ?></p>
@@ -47,12 +18,3 @@ $direto = !isset($_SERVER['HTTP_X_REQUESTED_WITH']);
 <p><strong>Descrição:</strong><br>
     <?= nl2br(htmlspecialchars($dadosParaView['descricao'] ?? '')) ?>
 </p>
-
-<?php if ($direto): ?>
-    </div> <!-- fecha card -->
-
-    <!-- Rodapé padrão -->
-    <footer style="position: fixed; border: 1px solid black; padding: 20px; bottom: 0; left: 220px; right: 220px; background: none; z-index: 999;">
-        <p align="right">&copy; <?= date('Y') ?> Organizador. Todos os direitos reservados.</p>
-    </footer>
-<?php endif; ?>

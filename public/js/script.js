@@ -101,42 +101,43 @@ function confirmarApagar(taskId) {
 
 
 /* Modal de confirmação para apagar a conta (aberto pelo menu de Definições) */
-
-// Palavra que o usuário precisa digitar para liberar o botão Apagar
-const PALAVRA_CONFIRMA_APAGAR_CONTA = 'Desaparecer como o Gato';
+/* O HTML do modal fica na view views/definicoes/apagarConta.php; aqui só carregamos e controlamos o comportamento. */
 
 function abrirModalApagarConta() {
   const overlay = document.getElementById('overlay');
   overlay.classList.add('aberto');
   const modal = document.getElementById('modalContent');
-  modal.innerHTML = `
-    <div class="modal-form">
-      <h2>Pronto para virar fumaça?</h2>
-      <p>"Assim como o Gato de Cheshire, seus dados vão sumir sem deixar vestígios (nem mesmo o sorriso)."</p>
+  modal.innerHTML = '';
 
-      <label for="confirmaApagarConta">Digite <strong>${PALAVRA_CONFIRMA_APAGAR_CONTA}</strong> para confirmar:</label>
-      <input type="text" id="confirmaApagarConta" autocomplete="off" oninput="verificarConfirmacaoApagarConta()">
+  fetch('index.php?controller=definicoes&method=apagarConta', {
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  })
+    .then(response => response.text())
+    .then(html => {
+      modal.innerHTML = html;
+      const campo = document.getElementById('confirmaApagarConta');
+      if (campo) campo.focus();
+    })
+    .catch(err => { modal.innerHTML = "<p class='msg-erro'>Erro ao carregar a confirmação.</p>"; });
 
-      <div class="acoes-modal">
-        <button type="button" class="btn-outline" onclick="document.getElementById('overlay').classList.remove('aberto');">Cancelar</button>
-        <button type="button" class="btn-perigo" id="btnConfirmarApagarConta" onclick="confirmarApagarConta()" disabled>Apagar</button>
-      </div>
-    </div>
-  `;
   overlay.onclick = function(e) { if (e.target === overlay) overlay.classList.remove('aberto'); };
-  document.getElementById('confirmaApagarConta').focus();
+}
+
+// Confere se o texto digitado é exatamente a palavra definida pelo controller (lida do data-palavra da view)
+function palavraApagarContaConfere() {
+  const campo = document.getElementById('confirmaApagarConta');
+  if (!campo) return false;
+  return campo.value.trim() === campo.dataset.palavra;
 }
 
 // Habilita o botão Apagar somente quando a palavra digitada for exatamente a esperada
 function verificarConfirmacaoApagarConta() {
-  const digitado = document.getElementById('confirmaApagarConta').value.trim();
-  document.getElementById('btnConfirmarApagarConta').disabled = (digitado !== PALAVRA_CONFIRMA_APAGAR_CONTA);
+  document.getElementById('btnConfirmarApagarConta').disabled = !palavraApagarContaConfere();
 }
 
 function confirmarApagarConta() {
   // Confere de novo antes de seguir (o botão desabilitado sozinho não é garantia)
-  const digitado = document.getElementById('confirmaApagarConta').value.trim();
-  if (digitado !== PALAVRA_CONFIRMA_APAGAR_CONTA) return;
+  if (!palavraApagarContaConfere()) return;
   window.location.href = 'index.php?controller=usuario&method=apagarContaConfirmada';
 }
 

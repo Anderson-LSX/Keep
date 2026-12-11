@@ -11,9 +11,14 @@ class definicoesController
         return $dadosParaView;
     }
 
+    // Modal de confirmação para apagar a conta.
+    // Segue o mesmo fluxo das outras telas: devolve os dados ao index.php,
+    // que carrega views/definicoes/apagarConta.php (sem layout, pois a chamada vem via fetch).
     public function apagarConta()
-{
-    require_once __DIR__ . '/../views/definicoes/apagarConta.php';
-}
+    {
+        return [
+            'palavraConfirmacao' => 'Desaparecer como o Gato'
+        ];
+    }
 
 }

@@ -329,14 +329,14 @@ body {
 /* Logo fixa no topo esquerdo da página (fora do menu lateral) */
 .logo-topo-pagina {
     position: fixed;
-    top: 22px;
+    top: -30px;
     left: 24px;
     z-index: 3;
 }
 
 .logo-topo-pagina img {
     display: block;
-    height: 34px;
+    height: 150px;
     width: auto;
 }
 
@@ -427,8 +427,8 @@ body {
 
 .logo-login {
     display: block;
-    margin: 0 auto 15px auto;
-    height: 50px;
+    margin: 0 auto 2px auto;
+    height: 200px;
 }
 
 /* Estrutura card headers */
@@ -942,140 +942,105 @@ spam {
   }
 
 
-  /*================= Splash ===================*/
+/*================== skeleton (carregamento simulado após o login) ==================
+   Silhueta da home: usa as mesmas classes de card da home (.card-headers, .card-interativo,
+   .card-views-home e .card), então tamanhos e espaçamentos são os mesmos. Só o conteúdo vira barras.
+   Não usa JavaScript: a animação "skeleton-saida" faz o desaparecimento sozinha.
+   Duração: fica visível por 1,8s (atraso da animação) e some em 0,5s. */
 
-  /* Splash Screen */
-#splash {
-  position: fixed;
-  top: 0; left: 0;
-  width: 100vw; height: 100vh;
-  background: #cacaca;
-  color: #333333d4;
-  display: block;
-  
-  align-items: center;
-  opacity: 0;
-  
-  z-index: 9999; /* fica acima de tudo */
+/* Cobre exatamente a caixa cinza do conteúdo (mesma geometria do .main-content) */
+.skeleton-pagina {
+    /* mesmas margens laterais que os cards recebem dentro do .main-content */
+    --margem-esq: 50px;
+    --margem-dir: 50px;
+    /* cores do brilho das barras (os cards escuros/verdes redefinem abaixo) */
+    --sk-claro: var(--cor-fundo-suave);
+    --sk-escuro: var(--cor-fundo-ativo);
+
+    position: fixed;
+    top: 80px;
+    left: 250px;
+    right: 20px;
+    bottom: 40px;
+    box-sizing: border-box;
+    padding-top: 20px;
+    overflow: hidden;
+    background-color: #f3f4f6;
+    border-radius: 20px;
+    z-index: 1;                 /* acima do conteúdo, abaixo da borda da moldura e do menu */
+    pointer-events: none;
+    transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: skeleton-saida 0.5s ease 2.5s forwards;
 }
 
-#splash.active {
-  opacity: 1;
+.menu-lateral-slide.retraido ~ .skeleton-pagina {
+    left: 104px;
 }
 
-/* Logo */
-#splash .logo {
-  width: 120px;
-  margin-bottom: 20px;
-  display: block;
-  align-items: center;
+/* Barras com brilho que corre da esquerda para a direita.
+   O "respiro" acima e abaixo de cada barra é uma borda transparente (e não margem), para que
+   as margens não se fundam entre barras vizinhas e a altura fique igual à da linha de texto da home. */
+.skeleton-linha {
+    display: block;
+    box-sizing: content-box;
+    width: 100%;
+    height: 12px;
+    margin: 0;
+    border: solid transparent;
+    border-width: 2px 0;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--sk-claro) 25%, var(--sk-escuro) 37%, var(--sk-claro) 63%);
+    background-clip: padding-box;
+    background-size: 400% 100%;
+    animation: skeleton-brilho 1.2s ease infinite;
 }
 
-/* Área dos ícones */
-.icons {
-  display: flex;
-  gap: 20px;
-  justify-content: center;
-  margin-bottom: 20px;
+/* Primeiro card numérico (escuro) e card interativo (verde) ficam neutros no skeleton, como os demais.
+   No card interativo a borda cai de 3px para 1px, então o padding sobe 2px para manter a mesma altura. */
+.skeleton-pagina .card-views-home:first-child,
+.skeleton-pagina .card-interativo {
+    background-color: #FFFFFF;
+    border: 1px solid var(--cor-fundo-ativo);
+}
+.skeleton-pagina .card-interativo {
+    padding: 30px 32px;
 }
 
-.icon-box {
-  width: 60px;
-  height: 60px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #fff;        /* cor da caixa */
-  border: 2px solid var(--cor-primaria); /* borda */
-  border-radius: 8px;      /* arredondado */
-  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-  font-size: 2rem;
-  opacity: 0;              /* controlado pelo JS */
-  transition: opacity 1s ease;
+/* Tamanhos: cada barra (altura + respiro) ocupa a mesma altura da linha de texto que representa na home */
+.skeleton-h1          { width: 28%; height: 32px; border-width: 4px 0; }   /* "Bonjour, nome!" (linha de 40px) */
+.skeleton-texto       { height: 15px; }                                    /* texto do card interativo (16px, linha de 19px) */
+.skeleton-linha-curta { width: 60%; }
+.skeleton-rotulo      { width: 85%; }                                      /* rótulo do card numérico (14px, linha de 16px) */
+.skeleton-rotulo-curto { width: 55%; }
+.skeleton-numero      { width: 40%; height: 32px; border-width: 6px 0; }  /* número em destaque (44px) */
+.skeleton-subtitulo   { width: 22%; height: 20.4px; border-width: 3px 0 0; } /* título da seção (20px, linha de 23,4px) */
+.skeleton-celula      { width: 80%; height: 12px; border-width: 3px 0 4px; }  /* célula da tabela (linha de 19px) */
+.skeleton-celula-cab  { width: 60%; height: 10px; border-width: 2px 0 3px; }  /* cabeçalho da tabela (linha de 15px) */
+
+/* Tabelas do skeleton: colunas com larguras fixas, como a proporção da tabela da home */
+.skeleton-pagina .tabela-tarefas {
+    table-layout: fixed;
+}
+.skeleton-col-id     { width: 6%; }
+.skeleton-col-titulo { width: 28%; }
+
+/* Telas largas: o texto da home ocupa menos linhas, então as barras extras somem */
+@media (min-width: 1700px) {
+    .skeleton-pagina .skeleton-extra { display: none; }
 }
 
-#loading-message {
-  text-align: center;
-  opacity: 0;
-  transition: opacity 0.5s ease;
-  font-size: 1.2rem;
-  margin-top: 20px;
-  
+@keyframes skeleton-brilho {
+    from { background-position: 100% 50%; }
+    to   { background-position: 0 50%; }
 }
 
-/* Barra de progresso */
-.progress {
-  width: 100%;
-  height: 30px;
-  background: #ffffff;
-  border-radius: 12px;
-  overflow: hidden;
-  margin-top: 20px;
+@keyframes skeleton-saida {
+    to { opacity: 0; visibility: hidden; }
 }
 
-.progress-bar {
-  width: 0%;
-  height: 100%;
-  background: var(--cor-primaria); 
-  transition: width 2s ease;
-}
-
-/* Estados "ligados" dos ícones e da frase do loading (classe alternada pelo script.js) */
-.icon-box.visible,
-#loading-message.visible {
-  opacity: 1;
-}
-
-/* Card da animação (loading-screen) */
-#loading-screen {
-  background-color: #FFFFFF;
-  border-radius: 8px;
-  border: 1px solid #d0d0d0;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  padding: 30px;
-  max-width: 400px;          /* igual ao login */
-  margin: 60px auto;         /* igual ao login */
-  opacity: 0;
-  transition: opacity 2s ease;
-}
-
-#welcome-screen {
-  opacity: 0;
-  transition: opacity 2s ease;
-  font-size: 100px;
-
-  display: flex;
-  justify-content: center;   /* centraliza horizontalmente */
-  align-items: center;       /* centraliza verticalmente */
-  text-align: center;
-
-  /* ocupa toda a área da tela */
-  position: fixed;
-  top: 0; left: 0;
-  width: 100vw;
-  height: 100vh;
-}
-
-#loading-screen.visible,
-#welcome-screen.visible {
-  opacity: 1;
-}
-
-/* Animação de fade */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* Estado inicial da home (usado só na splash) */
-.main-content.fade-target {
-  opacity: 0;
-  transition: opacity 0.1s ease;
-}
-
-/* Estado visível com fade */
-.main-content.fade-target.visible {
-  opacity: 1;
+/* Quem pede menos movimento no sistema vê as barras paradas */
+@media (prefers-reduced-motion: reduce) {
+    .skeleton-linha { animation: none; }
 }
 
 
@@ -1084,13 +1049,6 @@ spam {
 /* Esconde elemento (alternado via classList no JS) */
 .oculto {
     display: none;
-}
-
-/* Esconde áreas do layout durante a splash (alternado via classList no JS).
-   !important porque o layout define display em regras mais específicas
-   (ex.: .footer e .menu-lateral-slide) e o inline antigo vencia todas elas */
-.splash-oculto {
-    display: none !important;
 }
 
 /* Zera a opacidade por um instante para reiniciar a transição dos textos

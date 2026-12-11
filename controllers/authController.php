@@ -75,8 +75,8 @@ class authController {
             $_SESSION['usuario_id'] = $usuario['usu_id'];
             $_SESSION['LAST_ACTIVITY'] = time();
 
-            // Flag para mostrar splash apenas após login
-            $_SESSION['show_splash'] = true;
+            // Flag para mostrar o skeleton (carregamento simulado) apenas após login
+            $_SESSION['show_skeleton'] = true;
 
             // Redireciona para página inicial após login
             header("Location: index.php?controller=home&method=index");
