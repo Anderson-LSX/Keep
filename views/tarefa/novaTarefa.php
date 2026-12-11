@@ -1,15 +1,4 @@
-<?php
-// Detecta se está sendo carregada diretamente (fora do modal via fetch)
-$direto = !isset($_SERVER['HTTP_X_REQUESTED_WITH']);
-?>
-
-<!-- Conteúdo da Nova Tarefa -->
-<?php if ($direto): ?>
-    <!-- Botão X para fechar quando acessada diretamente -->
-    <a href="index.php?controller=tarefa&method=gestaoTarefa">
-        X
-    </a>
-<?php endif; ?>
+<!-- Conteúdo do modal "Nova tarefa" (carregado via fetch pelo script.js - abrirModal) -->
 
 <h1>Nova tarefa</h1>
 
@@ -28,12 +17,12 @@ $direto = !isset($_SERVER['HTTP_X_REQUESTED_WITH']);
     <!-- Campo: Título da Tarefa -->
     <label for="titulo">Título da tarefa*</label><br>
     <input type="text" id="titulo" name="titulo" required
-        value="<?= isset($_POST['titulo']) ? htmlspecialchars($_POST['titulo']) : '' ?>"><br>
+        value="<?= htmlspecialchars($dadosParaView['titulo'] ?? '') ?>"><br>
 
     <!-- Campo: Tipo da Tarefa -->
     <label for="tipotarefa">Tipo da tarefa*</label><br>
     <input type="text" id="tipotarefa" name="tipotarefa" required
-        value="<?= isset($_POST['tipotarefa']) ? htmlspecialchars($_POST['tipotarefa']) : '' ?>"><br>
+        value="<?= htmlspecialchars($dadosParaView['tipotarefa'] ?? '') ?>"><br>
 
     <!-- Campo: Prioridade da Tarefa -->
     <label>Prioridade*</label><br>

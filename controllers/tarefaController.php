@@ -4,26 +4,31 @@ require_once __DIR__ . '/authController.php';        // Importa controller de au
 
 class tarefaController {
 
-    // Método para exibir o formulário de criação de nova tarefa
+    // ===================== NOVA TAREFA =====================
+
+    // Exibe o formulário de nova tarefa (modal)
     public function novaTarefa() {
+        return $this->dadosFormNovaTarefa();
+    }
+
+    // Monta os dados do formulário de nova tarefa.
+    // $valores: o que o usuário já digitou (usado quando o envio volta com erro)
+    // $erro:    mensagem de erro do envio atual (existe só nesta resposta, não fica guardada na sessão)
+    private function dadosFormNovaTarefa(array $valores = [], $erro = null) {
         date_default_timezone_set('America/Sao_Paulo');
         $dataPadrao = new DateTime();
         $dataPadrao->modify('+5 minutes');
 
-        $erro = $_SESSION['erro'] ?? null;
-        $sucesso = $_SESSION['sucesso'] ?? null;
-
-        unset($_SESSION['erro'], $_SESSION['sucesso']);
-
         return [
-            'dataVencimento'        => $dataPadrao->format('Y-m-d\TH:i'),
+            'titulo'                => $valores['titulo'] ?? '',
+            'tipotarefa'            => $valores['tipotarefa'] ?? '',
+            'dataVencimento'        => $valores['datafim'] ?? $dataPadrao->format('Y-m-d\TH:i'),
             'dataMinima'            => $dataPadrao->format('Y-m-d\TH:i'),
-            'prioridadePadrao'      => 'média',
-            'descricaoConteudo'     => $_POST['descricao'] ?? '',
+            'prioridadePadrao'      => $valores['prioridade'] ?? 'média',
+            'descricaoConteudo'     => $valores['descricao'] ?? '',
             'descricaoPlaceholder'  => 'Digite aqui (máx. 280 caracteres)',
             'anoAtual'              => date('Y'),
-            'erro'                  => $erro,
-            'sucesso'               => $sucesso
+            'erro'                  => $erro
         ];
     }
 
@@ -34,52 +39,41 @@ class tarefaController {
         return ($dataSelecionada >= $dataMinima);
     }
 
+    // Recebe o envio do formulário de nova tarefa (via fetch, de dentro do modal).
+    // A view salvar.php mostra o resultado no próprio modal:
+    // com erro, o formulário volta preenchido e com a mensagem; com sucesso, a confirmação.
     public function salvar() {
-        $titulo      = trim($_POST['titulo'] ?? '');
-        $descricao   = trim($_POST['descricao'] ?? '');
-        $tipotarefa  = trim($_POST['tipotarefa'] ?? '');
-        $prioridade  = $_POST['prioridade'] ?? '';
-        $datafim     = $_POST['datafim'] ?? '';
+        $valores = [
+            'titulo'     => trim($_POST['titulo'] ?? ''),
+            'descricao'  => trim($_POST['descricao'] ?? ''),
+            'tipotarefa' => trim($_POST['tipotarefa'] ?? ''),
+            'prioridade' => $_POST['prioridade'] ?? '',
+            'datafim'    => $_POST['datafim'] ?? ''
+        ];
 
-        if ($titulo === '') {
-            $_SESSION['erro'] = 'Título é obrigatório';
-            header("Location: index.php?controller=tarefa&method=novaTarefa");
-            exit;
+        $erro = null;
+        if ($valores['titulo'] === '') {
+            $erro = 'Título é obrigatório';
+        } elseif ($valores['tipotarefa'] === '') {
+            $erro = 'Tipo da tarefa é obrigatório';
+        } elseif (!$this->validarData($valores['datafim'])) {
+            $erro = 'Data de vencimento inválida. Deve ser no mínimo 5 minutos à frente.';
         }
 
-        if ($tipotarefa === '') {
-            $_SESSION['erro'] = 'Tipo da tarefa é obrigatório';
-            header("Location: index.php?controller=tarefa&method=novaTarefa");
-            exit;
+        if ($erro === null) {
+            $tarefaModel = new tarefaModel();
+            $resultado = $tarefaModel->criarTarefa($valores + ['usu_id' => $_SESSION['usuario_id'] ?? null]);
+
+            if ($resultado['sucesso']) {
+                return ['sucesso' => 'Tarefa criada com sucesso!'];
+            }
+            $erro = $resultado['erro'] ?? 'Erro ao salvar a tarefa.';
         }
 
-        if (!$this->validarData($datafim)) {
-            $_SESSION['erro'] = 'Data de vencimento inválida. Deve ser no mínimo 5 minutos à frente.';
-            header("Location: index.php?controller=tarefa&method=novaTarefa");
-            exit;
-        }
-
-        $tarefaModel = new tarefaModel();
-
-        $resultado = $tarefaModel->criarTarefa([
-            'titulo'     => $titulo,
-            'descricao'  => $descricao,
-            'tipotarefa' => $tipotarefa,
-            'prioridade' => $prioridade,
-            'datafim'    => $datafim,
-            'usu_id'     => $_SESSION['usuario_id'] ?? null
-        ]);
-
-        if ($resultado['sucesso']) {
-            $_SESSION['sucesso'] = 'Tarefa salva com sucesso!';
-            header("Location: index.php?controller=home&method=index");
-            exit;
-        } else {
-            $_SESSION['erro'] = $resultado['erro'] ?? 'Erro ao salvar a tarefa.';
-            header("Location: index.php?controller=tarefa&method=novaTarefa");
-            exit;
-        }
+        return $this->dadosFormNovaTarefa($valores, $erro);
     }
+
+    // ===================== MINHAS TAREFAS =====================
 
     public function gestaoTarefa() {
         $usu_id = $_SESSION['usuario_id'] ?? null;
@@ -92,36 +86,30 @@ class tarefaController {
         $tarefaModel = new tarefaModel();
         $tarefas = $tarefaModel->listarTarefasPorUsuario($usu_id);
 
-        $sucesso = $_SESSION['sucesso'] ?? null;
-    unset($_SESSION['sucesso']);
-
         return [
             'tarefas' => $tarefas
         ];
     }
 
-    // Método corrigido para exibir os detalhes da tarefa, com as chaves minúsculas
-    public function detalhesTarefa() {
-        $taskId = $_GET['task_id'] ?? null;
-
+    // Busca a tarefa do usuário logado. Retorna o array com chaves minúsculas ou null.
+    private function buscarTarefaDoUsuario($taskId) {
         if (!$taskId) {
-            $_SESSION['erro'] = 'Tarefa não identificada.';
-            header("Location: index.php?controller=tarefa&method=gestaoTarefa");
-            exit;
+            return null;
         }
-
         $tarefaModel = new tarefaModel();
-
         $tarefa = $tarefaModel->buscarTarefaPorIdEUsuario($taskId, $_SESSION['usuario_id']);
+        return $tarefa ? array_change_key_case($tarefa, CASE_LOWER) : null;
+    }
+
+    // ===================== VER =====================
+
+    // Exibe os detalhes da tarefa (modal)
+    public function detalhesTarefa() {
+        $tarefa = $this->buscarTarefaDoUsuario($_GET['task_id'] ?? null);
 
         if (!$tarefa) {
-            $_SESSION['erro'] = 'Tarefa não encontrada ou acesso não autorizado.';
-            header("Location: index.php?controller=tarefa&method=gestaoTarefa");
-            exit;
+            return ['erro' => 'Tarefa não encontrada ou acesso não autorizado.'];
         }
-
-        // Converte todas as chaves para minúsculas
-        $tarefa = array_change_key_case($tarefa, CASE_LOWER);
 
         return [
             'id'             => $tarefa['task_id'] ?? '',
@@ -134,127 +122,109 @@ class tarefaController {
         ];
     }
 
+    // ===================== EDITAR =====================
+
+    // Exibe o formulário de edição (modal)
     public function editarTarefa() {
-    // Pega o ID da tarefa via parâmetro GET 'task_id'
-    $taskId = $_GET['task_id'] ?? null;
+        $tarefa = $this->buscarTarefaDoUsuario($_GET['task_id'] ?? null);
 
-    // Se não receber o ID, redireciona para a gestão de tarefas com erro
-    if (!$taskId) {
-        $_SESSION['erro'] = 'Tarefa não identificada.';
-        header("Location: index.php?controller=tarefa&method=gestaoTarefa");
-        exit;
+        if (!$tarefa) {
+            return ['erroCarregar' => 'Tarefa não encontrada ou acesso não autorizado.'];
+        }
+
+        return [
+            'id'             => $tarefa['task_id'] ?? '',
+            'titulo'         => $tarefa['task_titulo'] ?? '',
+            'descricao'      => $tarefa['task_descricao'] ?? '',
+            'tipo'           => $tarefa['task_tipotarefa'] ?? '',
+            'prioridade'     => $tarefa['task_prioridade'] ?? '',
+            'dataVencimento' => $tarefa['task_datafim'] ?? '',
+            'dataMinima'     => date('Y-m-d\TH:i'),
+            'erro'           => null
+        ];
     }
 
-    // Instancia o model para acessar os dados
-    $tarefaModel = new tarefaModel();
+    // Recebe o envio do formulário de edição (via fetch, de dentro do modal).
+    // A view atualizar.php mostra o resultado no próprio modal, como em salvar().
+    public function atualizar() {
+        $usu_id = $_SESSION['usuario_id'] ?? null;
+        if (!$usu_id) {
+            header("Location: index.php?controller=auth&method=login&expirado=1");
+            exit;
+        }
 
-    // Busca a tarefa pelo ID e pelo usuário logado para garantir que é dele
-    $tarefa = $tarefaModel->buscarTarefaPorIdEUsuario($taskId, $_SESSION['usuario_id']);
+        $taskId     = $_POST['task_id'] ?? null;
+        $titulo     = trim($_POST['titulo'] ?? '');
+        $tipotarefa = trim($_POST['tipotarefa'] ?? '');
+        $prioridade = $_POST['prioridade'] ?? '';
+        $datafim    = $_POST['datafim'] ?? '';
+        $descricao  = trim($_POST['descricao'] ?? '');
 
-    // Se a tarefa não existir ou não pertencer ao usuário, redireciona com erro
-    if (!$tarefa) {
-        $_SESSION['erro'] = 'Tarefa não encontrada ou acesso não autorizado.';
-        header("Location: index.php?controller=tarefa&method=gestaoTarefa");
-        exit;
+        $erro = null;
+        if (!$taskId || $titulo === '' || $tipotarefa === '' || !$this->validarData($datafim)) {
+            $erro = 'Preencha todos os campos corretamente.';
+        } else {
+            $tarefaModel = new tarefaModel();
+            $resultado = $tarefaModel->atualizarTarefa([
+                'task_id'     => $taskId,
+                'usu_id'      => $usu_id,
+                'titulo'      => $titulo,
+                'tipotarefa'  => $tipotarefa,
+                'prioridade'  => $prioridade,
+                'datafim'     => $datafim,
+                'descricao'   => $descricao,
+                'status'      => 'pendente'
+            ]);
+
+            if ($resultado['sucesso']) {
+                return ['sucesso' => 'Tarefa atualizada com sucesso!'];
+            }
+            $erro = $resultado['erro'] ?? 'Erro ao atualizar a tarefa.';
+        }
+
+        // Erro: o formulário volta com o que o usuário digitou e a mensagem (só nesta resposta)
+        return [
+            'id'             => $taskId,
+            'titulo'         => $titulo,
+            'descricao'      => $descricao,
+            'tipo'           => $tipotarefa,
+            'prioridade'     => $prioridade,
+            'dataVencimento' => $datafim,
+            'dataMinima'     => date('Y-m-d\TH:i'),
+            'erro'           => $erro
+        ];
     }
 
-    // Converte todas as chaves do array para minúsculas para facilitar o uso na view
-    $tarefa = array_change_key_case($tarefa, CASE_LOWER);
+    // ===================== APAGAR =====================
 
-    // Retorna um array com os dados da tarefa para serem usados na view de edição
-    return [
-        'id'             => $tarefa['task_id'] ?? '',           // ID da tarefa
-        'titulo'         => $tarefa['task_titulo'] ?? '',       // Título da tarefa
-        'descricao'      => $tarefa['task_descricao'] ?? '',    // Descrição da tarefa
-        'tipo'           => $tarefa['task_tipotarefa'] ?? '',   // Tipo da tarefa
-        'prioridade'     => $tarefa['task_prioridade'] ?? '',   // Prioridade
-        'dataVencimento' => $tarefa['task_datafim'] ?? '',      // Data de vencimento
-        'dataMinima'     => date('Y-m-d\TH:i'),                 // Data mínima permitida para alteração (agora)
-        'erro'           => $_SESSION['erro'] ?? null,          // Mensagem de erro, se houver
-        'sucesso'        => $_SESSION['sucesso'] ?? null        // Mensagem de sucesso, se houver
-    ];
-}
+    // Exibe a confirmação de exclusão (modal)
+    public function confirmarApagarTarefa() {
+        $tarefa = $this->buscarTarefaDoUsuario($_GET['task_id'] ?? null);
 
-public function atualizar() {
-    // Garante que o usuário esteja logado
-    $usu_id = $_SESSION['usuario_id'] ?? null;
-    if (!$usu_id) {
-        header("Location: index.php?controller=auth&method=login&expirado=1");
-        exit;
+        if (!$tarefa) {
+            return ['erro' => 'Tarefa não encontrada ou acesso não autorizado.'];
+        }
+
+        return ['id' => $tarefa['task_id']];
     }
 
-    // Coleta dados do formulário
-    $taskId     = $_POST['task_id'] ?? null;
-    $titulo     = trim($_POST['titulo'] ?? '');
-    $tipotarefa = trim($_POST['tipotarefa'] ?? '');
-    $prioridade = $_POST['prioridade'] ?? '';
-    $datafim    = $_POST['datafim'] ?? '';
-    $descricao  = trim($_POST['descricao'] ?? '');
+    // Apaga a tarefa (via fetch, de dentro do modal). Aceita somente POST.
+    // A view apagarTarefa.php mostra o resultado no próprio modal.
+    public function apagarTarefa() {
+        $taskId = $_POST['task_id'] ?? null;
+        $usu_id = $_SESSION['usuario_id'] ?? null;
 
-    // Validação básica
-    if (!$taskId || $titulo === '' || $tipotarefa === '' || !$this->validarData($datafim)) {
-        $_SESSION['erro'] = 'Preencha todos os campos corretamente.';
-        header("Location: index.php?controller=tarefa&method=editarTarefa&task_id=$taskId");
-        exit;
+        if (!$taskId || !$usu_id) {
+            return ['erro' => 'Tarefa não identificada.'];
+        }
+
+        $tarefaModel = new tarefaModel();
+        $resultado = $tarefaModel->apagarTarefa($taskId, $usu_id);
+
+        if ($resultado['sucesso']) {
+            return ['sucesso' => 'Tarefa apagada com sucesso!'];
+        }
+        return ['erro' => $resultado['erro'] ?? 'Erro ao apagar a tarefa.'];
     }
-
-    // Define o status como 'pendente' durante a edição (se não for editado diretamente pelo usuário)
-    $status = 'pendente';
-
-    // Model
-    $tarefaModel = new tarefaModel();
-
-    // Atualiza no banco
-    $resultado = $tarefaModel->atualizarTarefa([
-        'task_id'     => $taskId,
-        'usu_id'      => $usu_id,
-        'titulo'      => $titulo,
-        'tipotarefa'  => $tipotarefa,
-        'prioridade'  => $prioridade,
-        'datafim'     => $datafim,
-        'descricao'   => $descricao,
-        'status'      => $status
-    ]);
-
-    // Verifica o resultado
-    if ($resultado['sucesso']) {
-        $_SESSION['sucesso'] = 'Tarefa atualizada com sucesso!';
-        header("Location: index.php?controller=tarefa&method=gestaoTarefa");
-        exit;
-    } else {
-        $_SESSION['erro'] = $resultado['erro'] ?? 'Erro ao atualizar a tarefa.';
-        header("Location: index.php?controller=tarefa&method=editarTarefa&task_id=$taskId");
-        exit;
-    }
-}
-
-public function apagarTarefa() {
-    $taskId = $_POST['task_id'] ?? $_GET['task_id'] ?? null;
-
-    if (!$taskId) {
-        $_SESSION['erro'] = 'Tarefa não identificada.';
-        header("Location: index.php?controller=tarefa&method=gestaoTarefa");
-        exit;
-    }
-
-    $usu_id = $_SESSION['usuario_id'] ?? null;
-    if (!$usu_id) {
-        header("Location: index.php?controller=auth&method=login&expirado=1");
-        exit;
-    }
-
-    $tarefaModel = new tarefaModel();
-    $resultado = $tarefaModel->apagarTarefa($taskId, $usu_id);
-
-    if ($resultado['sucesso']) {
-        $_SESSION['sucesso'] = 'Tarefa apagada com sucesso!';
-    } else {
-        $_SESSION['erro'] = $resultado['erro'] ?? 'Erro ao apagar a tarefa.';
-    }
-
-    header("Location: index.php?controller=tarefa&method=gestaoTarefa");
-    exit;
-}
-
 
 }

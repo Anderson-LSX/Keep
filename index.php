@@ -61,6 +61,28 @@ if ($controller === 'perfil') {
     $controller = 'usuario';
 }
 
+// Verifica se a requisição veio via fetch/AJAX (ex: abertura de modal)
+$ehAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH'])
+    && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+
+// Rotas que só existem como modal (telas e envios feitos via fetch pelo script.js).
+// Acesso direto pela URL é bloqueado: o usuário volta para a tela de onde o modal é aberto.
+$rotasSomenteModal = [
+    'tarefa/novaTarefa'            => 'index.php?controller=tarefa&method=gestaoTarefa',
+    'tarefa/salvar'                => 'index.php?controller=tarefa&method=gestaoTarefa',
+    'tarefa/detalhesTarefa'        => 'index.php?controller=tarefa&method=gestaoTarefa',
+    'tarefa/editarTarefa'          => 'index.php?controller=tarefa&method=gestaoTarefa',
+    'tarefa/atualizar'             => 'index.php?controller=tarefa&method=gestaoTarefa',
+    'tarefa/confirmarApagarTarefa' => 'index.php?controller=tarefa&method=gestaoTarefa',
+    'tarefa/apagarTarefa'          => 'index.php?controller=tarefa&method=gestaoTarefa',
+    'definicoes/apagarConta'       => 'index.php?controller=definicoes&method=definicoes'
+];
+
+if (isset($rotasSomenteModal["$controller/$method"]) && !$ehAjax) {
+    header('Location: ' . $rotasSomenteModal["$controller/$method"]);
+    exit;
+}
+
 $controllerFile = "controllers/{$controller}Controller.php";
 
 if (file_exists($controllerFile)) {
@@ -91,15 +113,11 @@ if (file_exists($controllerFile)) {
                 require_once $viewFile;
                 $conteudo = ob_get_clean();
 
-                // Verifica se a requisição veio via fetch/AJAX (ex: abertura de modal)
-                $ehAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH'])
-                    && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
-
                 if ($ehAjax) {
                     // Requisição via modal -> devolve só o conteúdo puro, sem layout
                     echo $conteudo;
                 } else {
-                    // Requisição normal (acesso direto pela URL) -> mantém o comportamento atual
+                    // Requisição normal (página do site) -> exibe dentro do layout
                     if (isset($_SESSION['usuario_logado'])) {
                         require_once 'layout.php';
                     } else {

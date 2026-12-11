@@ -3,37 +3,21 @@ if (!isset($dadosParaView)) {
     echo "ERRO: dadosParaView não está definido.";
     exit;
 }
-
-// Detecta se está sendo carregada diretamente (fora do modal via fetch)
-$direto = !isset($_SERVER['HTTP_X_REQUESTED_WITH']);
 ?>
 
-<?php if ($direto): ?>
-    <!-- Breadcrumb -->
-    <div>
-        <p>
-            <a href="index.php?controller=home&method=index">
-                Home
-            </a> &gt; 
-            <a href="index.php?controller=tarefa&method=gestaoTarefa">
-                Minhas tarefas
-            </a> &gt; 
-            Editar
-        </p>
+<!-- Conteúdo do modal "Editar" (carregado via fetch pelo script.js - abrirModalEditar) -->
+<h2>Editar Tarefa</h2>
+
+<?php if (!empty($dadosParaView['erroCarregar'])): ?>
+    <!-- Tarefa não encontrada: só a mensagem, sem formulário -->
+    <p class="msg-erro msg-erro-form"><?= htmlspecialchars($dadosParaView['erroCarregar']) ?></p>
+<?php return; endif; ?>
+
+<!-- Mensagem de erro do envio, se existir (vem só nesta resposta, não fica guardada) -->
+<?php if (!empty($dadosParaView['erro'])): ?>
+    <div class="msg-erro msg-erro-form">
+        <?= htmlspecialchars($dadosParaView['erro']) ?>
     </div>
-
-    <!-- Card principal -->
-    <div>
-        <!-- Botão X para voltar -->
-        <a href="index.php?controller=tarefa&method=gestaoTarefa">
-            X
-        </a>
-
-        <!-- Título -->
-        <h1>Editar Tarefa</h1>
-<?php else: ?>
-    <!-- Quando for modal -->
-    <h2>Editar Tarefa</h2>
 <?php endif; ?>
 
 <!-- Formulário de edição -->
@@ -67,12 +51,3 @@ $direto = !isset($_SERVER['HTTP_X_REQUESTED_WITH']);
         <button type="submit">Salvar Alterações</button>
     </div>
 </form>
-
-<?php if ($direto): ?>
-    </div> <!-- fecha card -->
-
-    <!-- Rodapé padrão -->
-    <footer>
-        <p>&copy; <?= date('Y') ?> Organizador. Todos os direitos reservados.</p>
-    </footer>
-<?php endif; ?>

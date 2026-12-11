@@ -1,5 +1,17 @@
 /* Funções de modal */
 
+// Botão X do canto do modal
+const BOTAO_FECHAR_MODAL = '<span onclick="fecharModal()" class="modal-fechar">X</span>';
+
+// Fecha o modal. Se o conteúdo atual for uma confirmação de sucesso (data-recarregar, vindo da view),
+// recarrega a página para a lista e os cards mostrarem os dados atualizados.
+function fecharModal() {
+  document.getElementById('overlay').classList.remove('aberto');
+  if (document.querySelector('#modalContent [data-recarregar]')) {
+    location.reload();
+  }
+}
+
 function abrirModal() {
   // Exibe overlay
   const overlay = document.getElementById('overlay');
@@ -8,7 +20,7 @@ function abrirModal() {
   // Limpa conteúdo anterior (evita duplicação)
   const modal = document.getElementById('modalContent');
   // Corrigido: X apenas fecha o modal, sem redirecionar
-  modal.innerHTML = '<span onclick="document.getElementById(\'overlay\').classList.remove(\'aberto\');" class="modal-fechar">X</span>';
+  modal.innerHTML = BOTAO_FECHAR_MODAL;
 
   // Carrega conteúdo da página via fetch
   fetch('index.php?controller=novaTarefa&method=novaTarefa', {
@@ -23,18 +35,14 @@ function abrirModal() {
   });
 
   // Fecha ao clicar fora do card (overlay)
-  overlay.onclick = function(e) {
-    if (e.target === overlay) {
-      overlay.classList.remove('aberto');
-    }
-  };
+  overlay.onclick = function(e) { if (e.target === overlay) fecharModal(); };
 }
 
 function abrirModalVer(taskId) {
   const overlay = document.getElementById('overlay');
   overlay.classList.add('aberto');
   const modal = document.getElementById('modalContent');
-  modal.innerHTML = '<span onclick="document.getElementById(\'overlay\').classList.remove(\'aberto\');" class="modal-fechar">X</span>';
+  modal.innerHTML = BOTAO_FECHAR_MODAL;
 
   fetch('index.php?controller=tarefa&method=detalhesTarefa&task_id=' + taskId, {
     headers: { 'X-Requested-With': 'XMLHttpRequest' }
@@ -43,14 +51,14 @@ function abrirModalVer(taskId) {
     .then(html => { modal.innerHTML += html; })
     .catch(err => { modal.innerHTML += "<p class='msg-erro'>Erro ao carregar detalhes da tarefa.</p>"; });
 
-  overlay.onclick = function(e) { if (e.target === overlay) overlay.classList.remove('aberto'); };
+  overlay.onclick = function(e) { if (e.target === overlay) fecharModal(); };
 }
 
 function abrirModalEditar(taskId) {
   const overlay = document.getElementById('overlay');
   overlay.classList.add('aberto');
   const modal = document.getElementById('modalContent');
-  modal.innerHTML = '<span onclick="document.getElementById(\'overlay\').classList.remove(\'aberto\');" class="modal-fechar">X</span>';
+  modal.innerHTML = BOTAO_FECHAR_MODAL;
 
   fetch('index.php?controller=tarefa&method=editarTarefa&task_id=' + taskId, {
     headers: { 'X-Requested-With': 'XMLHttpRequest' }
@@ -59,27 +67,32 @@ function abrirModalEditar(taskId) {
     .then(html => { modal.innerHTML += html; })
     .catch(err => { modal.innerHTML += "<p class='msg-erro'>Erro ao carregar edição da tarefa.</p>"; });
 
-  overlay.onclick = function(e) { if (e.target === overlay) overlay.classList.remove('aberto'); };
+  overlay.onclick = function(e) { if (e.target === overlay) fecharModal(); };
 }
+
+/* Modal de confirmação para apagar uma tarefa (botão Apagar em Minhas tarefas) */
+/* O HTML fica nas views tarefa/confirmarApagarTarefa.php e tarefa/apagarTarefa.php; aqui só carregamos e enviamos. */
 
 function abrirModalApagar(taskId) {
   const overlay = document.getElementById('overlay');
   overlay.classList.add('aberto');
   const modal = document.getElementById('modalContent');
-  modal.innerHTML = `
-    <div class="modal-form">
-      <h2>Tem certeza?</h2>
-      <p>Esta ação não pode ser desfeita.</p>
-      <div class="acoes-modal">
-        <button type="button" class="btn-outline" onclick="document.getElementById('overlay').classList.remove('aberto');">Cancelar</button>
-        <button type="button" class="btn-perigo" onclick="confirmarApagar(${taskId})">Confirmar</button>
-      </div>
-    </div>
-  `;
-  overlay.onclick = function(e) { if (e.target === overlay) overlay.classList.remove('aberto'); };
+  modal.innerHTML = '';
+
+  fetch('index.php?controller=tarefa&method=confirmarApagarTarefa&task_id=' + encodeURIComponent(taskId), {
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  })
+    .then(response => response.text())
+    .then(html => { modal.innerHTML = html; })
+    .catch(err => { modal.innerHTML = "<p class='msg-erro'>Erro ao carregar a confirmação.</p>"; });
+
+  overlay.onclick = function(e) { if (e.target === overlay) fecharModal(); };
 }
 
+// Envia a exclusão e mostra o resultado (confirmação ou erro) no próprio modal
 function confirmarApagar(taskId) {
+  const modal = document.getElementById('modalContent');
+
   fetch('index.php?controller=tarefa&method=apagarTarefa', {
     method: 'POST',
     headers: {
@@ -88,15 +101,9 @@ function confirmarApagar(taskId) {
     },
     body: 'task_id=' + encodeURIComponent(taskId)
   })
-  .then(response => response.text())
-  .then(html => {
-    document.getElementById('overlay').classList.remove('aberto');
-    location.reload();
-  })
-  .catch(err => {
-    document.getElementById('modalContent').innerHTML =
-      "<p class='msg-erro'>Erro ao apagar tarefa.</p>";
-  });
+    .then(response => response.text())
+    .then(html => { modal.innerHTML = html; })
+    .catch(err => { modal.innerHTML = "<p class='msg-erro'>Erro ao apagar tarefa.</p>"; });
 }
 
 
@@ -120,7 +127,7 @@ function abrirModalApagarConta() {
     })
     .catch(err => { modal.innerHTML = "<p class='msg-erro'>Erro ao carregar a confirmação.</p>"; });
 
-  overlay.onclick = function(e) { if (e.target === overlay) overlay.classList.remove('aberto'); };
+  overlay.onclick = function(e) { if (e.target === overlay) fecharModal(); };
 }
 
 // Confere se o texto digitado é exatamente a palavra definida pelo controller (lida do data-palavra da view)
@@ -140,6 +147,26 @@ function confirmarApagarConta() {
   if (!palavraApagarContaConfere()) return;
   window.location.href = 'index.php?controller=usuario&method=apagarContaConfirmada';
 }
+
+/* Envio dos formulários que estão dentro de um modal (Nova tarefa, Editar tarefa).
+   O envio é feito via fetch e a resposta do controller (view salvar.php / atualizar.php)
+   substitui o conteúdo do modal: o formulário com a mensagem de erro, ou a confirmação de sucesso. */
+document.addEventListener('submit', function(e) {
+  const form = e.target;
+  if (!form.closest('#modalContent')) return;
+  e.preventDefault();
+
+  const modal = document.getElementById('modalContent');
+
+  fetch(form.action, {
+    method: 'POST',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    body: new FormData(form)
+  })
+    .then(response => response.text())
+    .then(html => { modal.innerHTML = BOTAO_FECHAR_MODAL + html; })
+    .catch(err => { modal.insertAdjacentHTML('beforeend', "<p class='msg-erro'>Erro ao enviar o formulário.</p>"); });
+});
 
 function ocultarTooltipMenu() {
   const tooltip = document.querySelector(".menu-tooltip");
@@ -207,98 +234,8 @@ function togglelogo() {
 
 
 
-/* Splash Screen */
+/* Inicialização da página (executa quando o HTML termina de carregar) */
 document.addEventListener("DOMContentLoaded", function() {
-  const splash = document.getElementById("splash");
-  if (splash) {
-    splash.classList.add("active");
-
-    const messages = [
-      "Colorindo post-its",
-      "Desenhando emojis",
-      "Etiquetando prioridades",
-      "Alfinetando os alfinetes",
-      "Organizando a bagunça"
-    ];
-
-    const msgEl = document.getElementById("loading-message");
-    const boxes = document.querySelectorAll(".icon-box");
-    const progressBar = document.querySelector(".progress-bar");
-    const loading = document.getElementById("loading-screen");
-    const welcome = document.getElementById("welcome-screen");
-
-    const TEMPO_ENTRE_ICONES = 1000;
-    const TEMPO_FADE = 1500;
-    const TEMPO_BEM_VINDO = 2000;
-
-    let step = 0;
-    const totalSteps = boxes.length;
-
-    const main = document.querySelector(".main-content");
-    const footer = document.querySelector(".footer");
-    const menu = document.querySelector(".menu-lateral-slide");
-    const logoTopo = document.querySelector(".logo-topo-pagina");
-    const btnSairTopo = document.querySelector(".btn-sair-topo");
-
-    main.classList.add("fade-target");
-    main.classList.add("splash-oculto");
-    footer.classList.add("splash-oculto");
-    menu.classList.add("splash-oculto");
-    if (logoTopo) logoTopo.classList.add("splash-oculto");
-    if (btnSairTopo) btnSairTopo.classList.add("splash-oculto");
-
-    function showStep() {
-      if (step < totalSteps) {
-        // mostra ícone
-        boxes[step].classList.add("visible");
-
-        // mostra frase correspondente (inclusive a primeira)
-        msgEl.textContent = messages[step];
-        msgEl.classList.add("visible");
-
-        // atualiza barra
-        progressBar.style.width = ((step + 1) / totalSteps) * 100 + "%";
-
-        step++;
-        setTimeout(showStep, TEMPO_ENTRE_ICONES);
-      } else {
-        // terminou carregamento → fade-out do loading
-        setTimeout(() => {
-          loading.classList.remove("visible");
-          setTimeout(() => {
-            loading.classList.add("splash-oculto");
-
-            // mostra bem-vindo com fade-in
-            setTimeout(() => {
-              welcome.classList.add("visible");
-
-              // depois fade-out do bem-vindo
-              setTimeout(() => {
-                welcome.classList.remove("visible");
-                setTimeout(() => {
-                  splash.classList.add("splash-oculto");
-
-                  // mostra layout com fade-in
-                  main.classList.remove("splash-oculto");
-                  footer.classList.remove("splash-oculto");
-                  menu.classList.remove("splash-oculto");
-                  if (logoTopo) logoTopo.classList.remove("splash-oculto");
-                  if (btnSairTopo) btnSairTopo.classList.remove("splash-oculto");
-
-                  setTimeout(() => {
-                    main.classList.add("visible");
-                  }, 50);
-                }, TEMPO_FADE);
-              }, TEMPO_BEM_VINDO);
-            }, 50);
-          }, TEMPO_FADE);
-        }, 500);
-      }
-    }
-
-    showStep();
-  }
-
   /* Tooltip flutuante do menu lateral quando recolhido */
   const menuLateral = document.querySelector(".menu-lateral-slide");
   if (menuLateral) {

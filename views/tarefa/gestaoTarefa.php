@@ -1,9 +1,3 @@
-<?php if (!empty($dadosParaView['sucesso'])): ?>
-    <div class="msg-sucesso msg-sucesso-topo">
-        <?= htmlspecialchars($dadosParaView['sucesso']) ?>
-    </div>
-<?php endif; ?>
-
 <!-- Card header -->
 <div class="card-headers">
     <h1>Minhas Tarefas</h1>
