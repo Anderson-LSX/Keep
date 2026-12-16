@@ -1,20 +1,13 @@
 <!-- Faixa de fundo exclusiva da tela de login -->
 <div class="login-bg-stripe"></div>
 
-<div class="login-wrapper">
+<div class="login-wrapper"<?= !empty($sessao_expirada) ? ' data-sessao-expirada="1"' : '' ?>>
 
 <!-- Exibe mensagem de erro de login caso exista -->
 <?php if (!empty($erro_login)): ?>
     <div class="msg-erro msg-erro-topo">
         &#9888; <?= htmlspecialchars($erro_login) ?>
     </div>
-<?php endif; ?>
-
-<!-- Alerta se a sessão do usuário expirou -->
-<?php if (!empty($sessao_expirada)): ?>
-    <script>
-        alert("Sua sessão expirou por inatividade. Faça login novamente.");
-    </script>
 <?php endif; ?>
 
 <!-- Card principal do formulário de login -->

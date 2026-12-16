@@ -23,9 +23,9 @@
     <nav class="card menu-secoes">
         <p class="titulo-secao">Seções</p>
         <ul>
-            <li><a href="#geral" class="ativo" data-secao="geral" onclick="mostrarSecao('geral'); return false;">Geral</a></li>
-            <li><a href="#senha" data-secao="senha" onclick="mostrarSecao('senha'); return false;">Minha senha</a></li>
-            <li><a href="#" class="link-perigo" onclick="abrirModalApagarConta(); return false;">Apagar minha conta</a></li>
+            <li><a href="#geral" class="ativo" data-secao="geral">Geral</a></li>
+            <li><a href="#senha" data-secao="senha">Minha senha</a></li>
+            <li><a href="#" class="link-perigo" data-acao="abrir-modal-apagar-conta">Apagar minha conta</a></li>
         </ul>
     </nav>
 
@@ -60,14 +60,16 @@
             <div class="campo-form-compacto">
                 <label class="label-toggle">
                     <span class="label-toggle-texto">Saudação personalizada</span>
-                    <input type="checkbox" id="toggleSaudacaoPersonalizada" class="oculto">
+                    <input type="checkbox" id="toggleSaudacaoPersonalizada" class="oculto"<?= !empty($saudacaoAtiva) ? ' checked' : '' ?>>
                     <span class="switch"></span>
                 </label>
             </div>
 
             <!-- Campo de texto da Saudação personalizada -->
             <div class="campo-form">
-                <input type="text" id="inputSaudacaoPersonalizada" placeholder="Digite sua saudação personalizada" disabled
+                <input type="text" id="inputSaudacaoPersonalizada" placeholder="Digite sua saudação personalizada"
+                       value="<?= htmlspecialchars($saudacaoTexto ?? 'Bonjour') ?>"
+                       <?= empty($saudacaoAtiva) ? 'disabled' : '' ?>
                        class="input-config">
             </div>
         </section>
@@ -95,47 +97,3 @@
 
     </div>
 </div>
-
-<!-- Script JS do menu de seções e botões chave -->
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const toggleDinamica = document.getElementById('toggleSaudacaoDinamica');
-        const togglePersonalizada = document.getElementById('toggleSaudacaoPersonalizada');
-        const inputSaudacao = document.getElementById('inputSaudacaoPersonalizada');
-
-        toggleDinamica.addEventListener('change', function() {
-            if (this.checked) {
-                console.log('Saudação dinâmica ativada');
-            } else {
-                console.log('Saudação dinâmica desativada');
-            }
-        });
-
-        function atualizarInput() {
-            inputSaudacao.disabled = !togglePersonalizada.checked;
-        }
-
-        togglePersonalizada.addEventListener('change', function() {
-            atualizarInput();
-            if (this.checked) {
-                console.log('Saudação personalizada ativada');
-            } else {
-                console.log('Saudação personalizada desativada');
-            }
-        });
-
-        // Inicializa estado do input no carregamento
-        atualizarInput();
-    });
-
-    // Mostra apenas o card da seção escolhida e destaca o item correspondente no menu
-    function mostrarSecao(qual) {
-        document.querySelectorAll('.conteudo-secoes > section').forEach(function(secao) {
-            secao.classList.toggle('oculto', secao.id !== qual);
-        });
-
-        document.querySelectorAll('.menu-secoes a').forEach(function(link) {
-            link.classList.toggle('ativo', link.dataset.secao === qual);
-        });
-    }
-</script>

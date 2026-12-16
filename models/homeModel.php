@@ -209,7 +209,7 @@ class homeModel {
             AND TASK_DATAFIM >= CURDATE()
             AND TASK_STATUS = 'PENDENTE'
             ORDER BY TASK_DATAFIM ASC
-            LIMIT 10
+            LIMIT 5
         ";
         $stmt = $conn->prepare($sql);
         $stmt->bind_param("s", $login);
@@ -249,7 +249,7 @@ class homeModel {
     $call->close();
     $conn->close();
 
-    return $tarefas;
+    return array_slice($tarefas, 0, 5);
     }
 
     public function getTodasTarefasTabela($login) {
@@ -278,7 +278,7 @@ class homeModel {
         FROM TAREFAS
         WHERE USU_ID = ?
         ORDER BY TASK_DATAINICIO DESC
-        LIMIT 20
+        LIMIT 5
     ";
 
     $stmt = $conn->prepare($sql);
@@ -315,7 +315,7 @@ class homeModel {
         FROM TAREFAS
         WHERE USU_ID = ? AND TASK_STATUS = 'CONCLUÍDA'
         ORDER BY TASK_DATAREALIZACAO DESC
-        LIMIT 10
+        LIMIT 5
     ";
 
     $stmt = $conn->prepare($sql);

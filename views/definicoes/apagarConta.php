@@ -11,11 +11,10 @@ $palavraConfirmacao = $dadosParaView['palavraConfirmacao'] ?? '';
 
     <label for="confirmaApagarConta">Digite <strong><?= htmlspecialchars($palavraConfirmacao) ?></strong> para confirmar:</label>
     <input type="text" id="confirmaApagarConta" autocomplete="off"
-           data-palavra="<?= htmlspecialchars($palavraConfirmacao) ?>"
-           oninput="verificarConfirmacaoApagarConta()">
+           data-palavra="<?= htmlspecialchars($palavraConfirmacao) ?>">
 
     <div class="acoes-modal">
-        <button type="button" class="btn-outline" onclick="document.getElementById('overlay').classList.remove('aberto');">Cancelar</button>
-        <button type="button" class="btn-perigo" id="btnConfirmarApagarConta" onclick="confirmarApagarConta()" disabled>Apagar</button>
+        <button type="button" class="btn-outline" data-fechar-modal>Cancelar</button>
+        <button type="button" class="btn-perigo" id="btnConfirmarApagarConta" disabled>Apagar</button>
     </div>
 </div>

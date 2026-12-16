@@ -148,6 +148,56 @@ function confirmarApagarConta() {
   window.location.href = 'index.php?controller=usuario&method=apagarContaConfirmada';
 }
 
+// Delegação de eventos para elementos injetados dinamicamente nos modais
+document.addEventListener('input', function(e) {
+  if (e.target.id === 'confirmaApagarConta') {
+    verificarConfirmacaoApagarConta();
+  }
+});
+
+document.addEventListener('click', function(e) {
+  if (e.target.closest('[data-sem-acao="1"]')) {
+    e.preventDefault();
+    return;
+  }
+  if (e.target.closest('[data-fechar-modal]')) {
+    fecharModal();
+    return;
+  }
+  const acaoEl = e.target.closest('[data-acao]');
+  if (acaoEl) {
+    const acao = acaoEl.dataset.acao;
+    if (acao === 'toggle-menu') {
+      toggleMenu();
+      return;
+    }
+    if (acao === 'abrir-modal-nova-tarefa') {
+      e.preventDefault();
+      abrirModal();
+      return;
+    }
+    if (acao === 'ver-tarefa') {
+      abrirModalVer(acaoEl.dataset.taskId);
+      return;
+    }
+    if (acao === 'editar-tarefa') {
+      abrirModalEditar(acaoEl.dataset.taskId);
+      return;
+    }
+    if (acao === 'apagar-tarefa') {
+      abrirModalApagar(acaoEl.dataset.taskId);
+      return;
+    }
+    if (acao === 'confirmar-apagar-tarefa') {
+      confirmarApagar(acaoEl.dataset.taskId);
+      return;
+    }
+  }
+  if (e.target.closest('#btnConfirmarApagarConta')) {
+    confirmarApagarConta();
+  }
+});
+
 /* Envio dos formulários que estão dentro de um modal (Nova tarefa, Editar tarefa).
    O envio é feito via fetch e a resposta do controller (view salvar.php / atualizar.php)
    substitui o conteúdo do modal: o formulário com a mensagem de erro, ou a confirmação de sucesso. */
@@ -236,6 +286,11 @@ function togglelogo() {
 
 /* Inicialização da página (executa quando o HTML termina de carregar) */
 document.addEventListener("DOMContentLoaded", function() {
+  /* Alerta de sessão expirada na tela de login */
+  if (document.querySelector(".login-wrapper[data-sessao-expirada='1']")) {
+    alert("Sua sessão expirou por inatividade. Faça login novamente.");
+  }
+
   /* Tooltip flutuante do menu lateral quando recolhido */
   const menuLateral = document.querySelector(".menu-lateral-slide");
   if (menuLateral) {
@@ -314,4 +369,85 @@ document.addEventListener("DOMContentLoaded", function() {
       }, { passive: true });
     }
   });
+
+  const selectPorPagina = document.querySelector('[data-acao="mudar-por-pagina"]');
+  if (selectPorPagina) {
+    selectPorPagina.addEventListener('change', function() {
+      const porPagina = encodeURIComponent(this.value);
+      window.location.href = 'index.php?controller=tarefa&method=gestaoTarefa&pagina=1&por_pagina=' + porPagina;
+    });
+  }
+
+  /* Página de Definições: troca de seções, modal de apagar conta e saudação personalizada */
+  function mostrarSecao(qual) {
+    document.querySelectorAll('.conteudo-secoes > section').forEach(function(secao) {
+      secao.classList.toggle('oculto', secao.id !== qual);
+    });
+
+    document.querySelectorAll('.menu-secoes a').forEach(function(link) {
+      link.classList.toggle('ativo', link.dataset.secao === qual);
+    });
+  }
+
+  document.querySelectorAll('.menu-secoes a[data-secao]').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      mostrarSecao(link.dataset.secao);
+    });
+  });
+
+  const linkApagarConta = document.querySelector('[data-acao="abrir-modal-apagar-conta"]');
+  if (linkApagarConta) {
+    linkApagarConta.addEventListener('click', function(e) {
+      e.preventDefault();
+      abrirModalApagarConta();
+    });
+  }
+
+  const toggleDinamica = document.getElementById('toggleSaudacaoDinamica');
+  if (toggleDinamica) {
+    toggleDinamica.addEventListener('change', function() {
+      console.log(this.checked ? 'Saudação dinâmica ativada' : 'Saudação dinâmica desativada');
+    });
+  }
+
+  const togglePersonalizada = document.getElementById('toggleSaudacaoPersonalizada');
+  const inputSaudacao = document.getElementById('inputSaudacaoPersonalizada');
+  if (togglePersonalizada && inputSaudacao) {
+    function atualizarInputSaudacao() {
+      inputSaudacao.disabled = !togglePersonalizada.checked;
+    }
+
+    function salvarSaudacaoPersonalizada() {
+      const texto = inputSaudacao.value.trim() || 'Bonjour';
+      if (!inputSaudacao.value.trim()) {
+        inputSaudacao.value = 'Bonjour';
+      }
+
+      const dados = new FormData();
+      dados.append('ativa', togglePersonalizada.checked ? '1' : '0');
+      dados.append('texto', texto);
+
+      fetch('index.php?controller=definicoes&method=salvarSaudacao', {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: dados
+      });
+    }
+
+    togglePersonalizada.addEventListener('change', function() {
+      atualizarInputSaudacao();
+      salvarSaudacaoPersonalizada();
+    });
+
+    inputSaudacao.addEventListener('change', salvarSaudacaoPersonalizada);
+    inputSaudacao.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        inputSaudacao.blur();
+      }
+    });
+
+    atualizarInputSaudacao();
+  }
 });

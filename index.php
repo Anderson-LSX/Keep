@@ -42,8 +42,12 @@ if (!in_array($rotaAtual, $rotasLivres)) {
     require_once 'controllers/authController.php';
     if (class_exists('authController') && method_exists('authController', 'checkLogin')) {
         $sessaoAtiva = authController::checkLogin();
-        if ($sessaoAtiva === false) {
+        if ($sessaoAtiva === 'expirado') {
             header('Location: index.php?controller=auth&method=login&expirado=1');
+            exit;
+        }
+        if ($sessaoAtiva === false) {
+            header('Location: index.php?controller=auth&method=login');
             exit;
         }
     } else {
@@ -75,7 +79,8 @@ $rotasSomenteModal = [
     'tarefa/atualizar'             => 'index.php?controller=tarefa&method=gestaoTarefa',
     'tarefa/confirmarApagarTarefa' => 'index.php?controller=tarefa&method=gestaoTarefa',
     'tarefa/apagarTarefa'          => 'index.php?controller=tarefa&method=gestaoTarefa',
-    'definicoes/apagarConta'       => 'index.php?controller=definicoes&method=definicoes'
+    'definicoes/apagarConta'       => 'index.php?controller=definicoes&method=definicoes',
+    'definicoes/salvarSaudacao'    => 'index.php?controller=definicoes&method=definicoes'
 ];
 
 if (isset($rotasSomenteModal["$controller/$method"]) && !$ehAjax) {

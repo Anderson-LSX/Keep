@@ -22,7 +22,7 @@ class authController {
         if (isset($_SESSION['LAST_ACTIVITY']) && (time() - $_SESSION['LAST_ACTIVITY'] > self::SESSION_TIMEOUT)) {
             session_unset();
             session_destroy();
-            return false;
+            return 'expirado';
         }
 
         $_SESSION['LAST_ACTIVITY'] = time();

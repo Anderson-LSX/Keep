@@ -84,10 +84,27 @@ class tarefaController {
         }
 
         $tarefaModel = new tarefaModel();
-        $tarefas = $tarefaModel->listarTarefasPorUsuario($usu_id);
+        $opcoesPorPagina = [5, 10, 20, 50];
+        $porPagina = (int) ($_GET['por_pagina'] ?? 10);
+        if (!in_array($porPagina, $opcoesPorPagina, true)) {
+            $porPagina = 10;
+        }
+
+        $totalTarefas = $tarefaModel->contarTarefasPorUsuario((int) $usu_id);
+        $totalPaginas = max(1, (int) ceil($totalTarefas / $porPagina));
+        $paginaAtual = max(1, (int) ($_GET['pagina'] ?? 1));
+        $paginaAtual = min($paginaAtual, $totalPaginas);
+        $offset = ($paginaAtual - 1) * $porPagina;
+
+        $tarefas = $tarefaModel->listarTarefasPaginadas((int) $usu_id, $porPagina, $offset);
 
         return [
-            'tarefas' => $tarefas
+            'tarefas' => $tarefas,
+            'paginaAtual' => $paginaAtual,
+            'totalPaginas' => $totalPaginas,
+            'totalTarefas' => $totalTarefas,
+            'porPagina' => $porPagina,
+            'opcoesPorPagina' => $opcoesPorPagina
         ];
     }
 

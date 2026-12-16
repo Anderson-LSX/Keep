@@ -21,7 +21,7 @@
 
 
         <div class="logo-topo-pagina">
-            <img src="public/img/logo-2-do-it.png" alt="2Do it.">
+            <img src="public/img/logo-2-do-it-compacto.png" alt="2Do it.">
         </div>
 
         <a href="index.php?controller=auth&method=logout" class="btn-sair-topo">
@@ -31,7 +31,7 @@
 
         <nav class="menu-lateral-slide">
             <div class="menu-topo">
-                <button type="button" class="menu-tab" onclick="toggleMenu()" aria-label="Alternar menu lateral">
+                <button type="button" class="menu-tab" data-acao="toggle-menu" aria-label="Alternar menu lateral">
                     <span class="menu-tab-icone" aria-hidden="true">
                         <span></span>
                         <span></span>
@@ -40,7 +40,7 @@
                 </button>
             </div>
             <ul>
-                <li><a href="#" onclick="abrirModal()">
+                <li><a href="#" data-acao="abrir-modal-nova-tarefa">
                     <i class="bi bi-plus-lg"></i>
                     <span>Nova Tarefa</span>
                     </a>

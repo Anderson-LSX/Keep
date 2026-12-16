@@ -97,6 +97,48 @@ class tarefaModel {
     }
 
     /**
+     * Conta o total de tarefas de um usuário para cálculo de paginação.
+     */
+    public function contarTarefasPorUsuario(int $usu_id): int {
+        try {
+            $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM TAREFAS WHERE USU_ID = :usu_id");
+            $stmt->bindValue(':usu_id', $usu_id, PDO::PARAM_INT);
+            $stmt->execute();
+            return (int) $stmt->fetchColumn();
+        } catch (PDOException $e) {
+            return 0;
+        }
+    }
+
+    /**
+     * Lista tarefas do usuário com paginação (LIMIT e OFFSET).
+     */
+    public function listarTarefasPaginadas(int $usu_id, int $limite, int $offset): array {
+        try {
+            $stmt = $this->pdo->prepare("
+                SELECT 
+                    TASK_ID,
+                    TASK_TITULO,
+                    TASK_TIPOTAREFA,
+                    TASK_DATAFIM,
+                    TASK_PRIORIDADE,
+                    TASK_STATUS
+                FROM TAREFAS
+                WHERE USU_ID = :usu_id
+                ORDER BY TASK_DATAFIM ASC
+                LIMIT :limite OFFSET :offset
+            ");
+            $stmt->bindValue(':usu_id', $usu_id, PDO::PARAM_INT);
+            $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
+            $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+            $stmt->execute();
+            return $stmt->fetchAll();
+        } catch (PDOException $e) {
+            return [];
+        }
+    }
+
+    /**
      * Busca uma tarefa pelo ID e pelo ID do usuário.
      * Garante que o usuário só acesse suas próprias tarefas.
      *

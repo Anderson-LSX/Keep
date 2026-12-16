@@ -1,14 +1,18 @@
 <?php
 require_once 'models/homeModel.php';
+require_once 'models/definicoesModel.php';
 
 class homeController {
     public function index() {
         
         $login = $_SESSION['usuario_logado'];
+        $usuId = (int) ($_SESSION['usuario_id'] ?? 0);
 
         $model = new homeModel();
+        $definicoesModel = new definicoesModel();
 
         // Busca valores numéricos (contagens)
+        $saudacao = $definicoesModel->getSaudacaoParaHome($usuId);
         $nomeParaExibir = $model->getNomeParaExibir($login);
         $proximasTarefasQtd = $model->getQtdProximasTarefas($login);
         $qtdConcluidasUlt30Dias = $model->getQtdConcluidasUlt30Dias($login);
@@ -26,6 +30,7 @@ class homeController {
         // Monta array para passar à view
         $dadosParaView = [
             'anoAtual' => date('Y'),
+            'saudacao' => $saudacao,
             'nomeParaExibir' => $nomeParaExibir,
             'proximasTarefasQtd' => $proximasTarefasQtd,
             'qtdConcluidasUlt30Dias' => $qtdConcluidasUlt30Dias,

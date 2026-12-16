@@ -1,24 +1,8 @@
-<!-- Menu lateral 
- // comentado para ocultar temporariamente
-<div class="menu-lateral-default">
-    <h3>Menu</h3>
-    <ul>
-        <-- Alterado para abrir modal ->
-        <li><a href="#" onclick="abrirModal()">Nova Tarefa</a></li>
-        <li><a href="index.php?controller=tarefa&method=gestaoTarefa">Minhas tarefas</a></li>
-        <li><a href="index.php?controller=estatisticas&method=estatisticas">Estatísticas</a></li>
-        <li><a href="index.php?controller=perfil&method=meuPerfil">Meu Perfil</a></li>
-        <li><a href="index.php?controller=definicoes&method=definicoes">Definições</a></li>
-        <li><a href="index.php?controller=auth&method=logout">Logout</a></li>
-    </ul>
-</div>
--->
-
 <link rel="icon" type="image/png" href="public/img/favicon-2-do-it.png" />
 
 <!-- Card headers de boas-vindas -->
     <div class="card-headers">
-    <h1>Bonjour, <?= htmlspecialchars($dadosParaView['nomeParaExibir']) ?>!</h1>
+    <h1><?= htmlspecialchars($dadosParaView['saudacao'] ?? 'Bonjour') ?>, <?= htmlspecialchars($dadosParaView['nomeParaExibir']) ?>!</h1>
     </div>
 
 <!-- Um futuro card interativo-->
@@ -70,7 +54,10 @@
 
 <!-- cards tabela prox tarefas -->
     <div class="card">
-    <div class="titulo-secao">Próximas tarefas</div>
+    <div class="card-cabecalho">
+        <div class="titulo-secao">Próximas tarefas</div>
+        <a href="#" class="link-ver-mais" data-sem-acao="1">ver mais</a>
+    </div>
     <hr><br>
     <?php if (!empty($dadosParaView['proximasTarefasTabela'])): ?>
         <table class="tabela-tarefas">
@@ -99,7 +86,10 @@
 
 <!-- cards tabela tarefas em atraso -->
     <div class="card">    
-    <div class="titulo-secao">Tarefas em atraso</div>
+    <div class="card-cabecalho">
+        <div class="titulo-secao">Tarefas em atraso</div>
+        <a href="#" class="link-ver-mais" data-sem-acao="1">ver mais</a>
+    </div>
     <hr><br>
     <?php if (!empty($dadosParaView['tarefasAtrasadasTabela'])): ?>
         <table class="tabela-tarefas">
@@ -127,7 +117,10 @@
 
 <!-- cards tabela Todas as tarefas -->
     <div class="card">
-    <div class="titulo-secao">Todas as tarefas</div>
+    <div class="card-cabecalho">
+        <div class="titulo-secao">Todas as tarefas</div>
+        <a href="#" class="link-ver-mais" data-sem-acao="1">ver mais</a>
+    </div>
     <hr><br>
     <?php if (!empty($dadosParaView['todasTarefasTabela'])): ?>
         <table class="tabela-tarefas">
@@ -155,7 +148,10 @@
 
 <!-- cards tabela tarefas realizadas -->
     <div class="card">
-        <div class="titulo-secao">Últimas Tarefas realizadas</div>
+        <div class="card-cabecalho">
+            <div class="titulo-secao">Últimas Tarefas realizadas</div>
+            <a href="#" class="link-ver-mais" data-sem-acao="1">ver mais</a>
+        </div>
         <hr><br>
         <?php if (!empty($dadosParaView['ultimasTarefasRealizadasTabela'])): ?>
             <table class="tabela-tarefas">

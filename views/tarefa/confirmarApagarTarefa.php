@@ -13,7 +13,7 @@ $taskId = (int) ($dadosParaView['id'] ?? 0);
     <h2>Tem certeza?</h2>
     <p>Esta ação não pode ser desfeita.</p>
     <div class="acoes-modal">
-        <button type="button" class="btn-outline" onclick="fecharModal()">Cancelar</button>
-        <button type="button" class="btn-perigo" onclick="confirmarApagar(<?= $taskId ?>)">Confirmar</button>
+        <button type="button" class="btn-outline" data-fechar-modal>Cancelar</button>
+        <button type="button" class="btn-perigo" data-acao="confirmar-apagar-tarefa" data-task-id="<?= $taskId ?>">Confirmar</button>
     </div>
 </div>

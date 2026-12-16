@@ -65,14 +65,13 @@ body {
    Recolhido: barra estreita com ícones centralizados e tooltip flutuante ao passar o mouse. */
 .menu-lateral-slide {
     position: fixed;
-    top: calc(50% + 20px);
+    top: 80px;
     left: 20px;
-    transform: translateY(-50%);
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
     width: 210px;
-    max-height: calc(100vh - 110px);
+    max-height: calc(100vh - 120px);
     padding: 14px 12px;
     background-color: #FFFFFF;
     border: 1px solid var(--cor-fundo-ativo);
@@ -329,15 +328,20 @@ body {
 /* Logo fixa no topo esquerdo da página (fora do menu lateral) */
 .logo-topo-pagina {
     position: fixed;
-    top: -30px;
-    left: 24px;
+    top: 8px;
+    left: 20px;
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     z-index: 3;
 }
 
 .logo-topo-pagina img {
     display: block;
-    height: 150px;
-    width: auto;
+    width: 34px;
+    height: 34px;
 }
 
 /* Botão Sair fixo no topo direito, alinhado horizontalmente com a logo */
@@ -1487,4 +1491,152 @@ body:has(.menu-lateral-slide ~ .main-content) .footer p {
 /* Cabeçalho de coluna centralizado (coluna Ações, acima dos botões) */
 .tabela-tarefas th.th-centro {
     text-align: center;
+}
+
+/* Cabeçalho de card com título à esquerda e link "ver mais" à direita */
+.card-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.link-ver-mais {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--cor-primaria-suave);
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: 6px;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.link-ver-mais:hover {
+    background-color: var(--cor-fundo-suave);
+    color: var(--cor-primaria);
+}
+
+.link-ver-mais:active {
+    background-color: var(--cor-fundo-ativo);
+    color: var(--cor-primaria-active);
+}
+
+.link-ver-mais:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--cor-foco);
+}
+
+/* Barra de paginação fora do card, alinhada às margens da página */
+.paginacao-barra {
+    margin: -6px var(--margem-dir, 220px) 40px var(--margem-esq, 250px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.paginacao-por-pagina {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--cor-primaria-suave);
+    white-space: nowrap;
+}
+
+.paginacao-por-pagina label {
+    margin: 0;
+    line-height: 1;
+}
+
+.paginacao-select {
+    width: auto;
+    max-width: none;
+    height: 28px;
+    margin: 0;
+    padding: 0 8px;
+    border: 1px solid var(--cor-fundo-ativo);
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: var(--cor-primaria);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.paginacao-select:hover {
+    border-color: var(--cor-primaria-clara);
+}
+
+.paginacao-select:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--cor-foco);
+}
+
+.paginacao-direita {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.paginacao-info {
+    font-size: 13px;
+    line-height: 1;
+    color: var(--cor-primaria-suave);
+    white-space: nowrap;
+}
+
+.paginacao {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.paginacao-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--cor-fundo-ativo);
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: var(--cor-primaria);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+a.paginacao-item:hover {
+    background-color: var(--cor-fundo-suave);
+    border-color: var(--cor-primaria-clara);
+    color: var(--cor-primaria);
+}
+
+a.paginacao-item:active {
+    background-color: var(--cor-fundo-ativo);
+    color: var(--cor-primaria-active);
+}
+
+a.paginacao-item:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--cor-foco);
+}
+
+.paginacao-item.ativo {
+    background-color: var(--cor-primaria);
+    border-color: var(--cor-primaria);
+    color: #ffffff;
+}
+
+.paginacao-item.desabilitado {
+    background-color: var(--cor-fundo-suave);
+    border-color: var(--cor-fundo-ativo);
+    color: var(--cor-desabilitado);
+    cursor: not-allowed;
 }

@@ -14,11 +14,6 @@
 </div>
 
 <div class="card">
-<!-- Botão nova tarefa -->
-<div>
-    <button onclick="abrirModal()">+ Nova Tarefa</button>
-</div>
-<br>
 <!-- Tabela para gestão de tarefas -->
 <table class="tabela-tarefas">
     <thead>
@@ -49,13 +44,13 @@
                         </span>
                     </td>
                     <td class="acoes">
-                        <button class="btn ver" onclick="abrirModalVer(<?= $tarefa['TASK_ID'] ?>)">
+                        <button class="btn ver" data-acao="ver-tarefa" data-task-id="<?= (int) $tarefa['TASK_ID'] ?>">
                             <i class="bi bi-eye"></i>
                         </button>
-                        <button class="btn editar" onclick="abrirModalEditar(<?= $tarefa['TASK_ID'] ?>)">
+                        <button class="btn editar" data-acao="editar-tarefa" data-task-id="<?= (int) $tarefa['TASK_ID'] ?>">
                             <i class="bi bi-pencil"></i>
                         </button>
-                        <button class="btn apagar" onclick="abrirModalApagar(<?= $tarefa['TASK_ID'] ?>)">
+                        <button class="btn apagar" data-acao="apagar-tarefa" data-task-id="<?= (int) $tarefa['TASK_ID'] ?>">
                             <i class="bi bi-trash"></i>
                         </button>
                     </td>
@@ -68,7 +63,64 @@
         <?php endif; ?>
     </tbody>
 </table>
+</div>
+
+<?php
+$paginaAtual = $paginaAtual ?? 1;
+$totalPaginas = $totalPaginas ?? 1;
+$totalTarefas = $totalTarefas ?? 0;
+$porPagina = $porPagina ?? 10;
+$opcoesPorPagina = $opcoesPorPagina ?? [5, 10, 20, 50];
+$inicio = $totalTarefas > 0 ? (($paginaAtual - 1) * $porPagina) + 1 : 0;
+$fim = min($paginaAtual * $porPagina, $totalTarefas);
+?>
+<?php if ($totalTarefas > 0): ?>
+    <div class="paginacao-barra">
+        <div class="paginacao-por-pagina">
+            <label for="selectPorPagina">Resultados por página</label>
+            <select id="selectPorPagina" class="paginacao-select" data-acao="mudar-por-pagina">
+                <?php foreach ($opcoesPorPagina as $opcao): ?>
+                    <option value="<?= $opcao ?>"<?= $opcao === $porPagina ? ' selected' : '' ?>><?= $opcao ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
+        <div class="paginacao-direita">
+            <span class="paginacao-info">
+                <?= $inicio ?> - <?= $fim ?> de <?= $totalTarefas ?>
+            </span>
+
+            <nav class="paginacao" aria-label="Paginação de tarefas">
+                <?php if ($paginaAtual > 1): ?>
+                    <a class="paginacao-item" href="index.php?controller=tarefa&method=gestaoTarefa&pagina=<?= $paginaAtual - 1 ?>&por_pagina=<?= $porPagina ?>" aria-label="Página anterior">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                <?php else: ?>
+                    <span class="paginacao-item desabilitado" aria-disabled="true">
+                        <i class="bi bi-chevron-left"></i>
+                    </span>
+                <?php endif; ?>
+
+                <?php for ($i = 1; $i <= $totalPaginas; $i++): ?>
+                    <?php if ($i === $paginaAtual): ?>
+                        <span class="paginacao-item ativo" aria-current="page"><?= $i ?></span>
+                    <?php else: ?>
+                        <a class="paginacao-item" href="index.php?controller=tarefa&method=gestaoTarefa&pagina=<?= $i ?>&por_pagina=<?= $porPagina ?>"><?= $i ?></a>
+                    <?php endif; ?>
+                <?php endfor; ?>
+
+                <?php if ($paginaAtual < $totalPaginas): ?>
+                    <a class="paginacao-item" href="index.php?controller=tarefa&method=gestaoTarefa&pagina=<?= $paginaAtual + 1 ?>&por_pagina=<?= $porPagina ?>" aria-label="Próxima página">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                <?php else: ?>
+                    <span class="paginacao-item desabilitado" aria-disabled="true">
+                        <i class="bi bi-chevron-right"></i>
+                    </span>
+                <?php endif; ?>
+            </nav>
+        </div>
+    </div>
+<?php endif; ?>
 
 <div class="area-segura"></div>
-
-</div>

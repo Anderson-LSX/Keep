@@ -15,6 +15,6 @@ $ehSucesso = !empty($dadosParaView['sucesso']);
     <?php endif; ?>
 
     <div class="acoes-modal">
-        <button type="button" onclick="fecharModal()">OK</button>
+        <button type="button" data-fechar-modal>OK</button>
     </div>
 </div>
