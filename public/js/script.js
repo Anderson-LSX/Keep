@@ -1,10 +1,29 @@
-/* Funções de modal */
+/* ==========================================================================
+   SCRIPT PRINCIPAL — ORGANIZADOR MVC (2-DO-IT)
+   ==========================================================================
+   ÍNDICE:
+   01. Modais de Tarefas (abrir, ver, editar, apagar)
+   02. Modal de Exclusão de Conta
+   03. Menu Lateral & Navegação
+   04. Delegação Global de Eventos (input, click, submit)
+   05. Inicialização da Página (DOMContentLoaded)
+       5.1 Sessão expirada & paginação
+       5.2 Tooltip do menu lateral recolhido
+       5.3 Navegação por âncoras (Estatísticas)
+       5.4 Definições (seções, excluir conta, saudação)
+   ========================================================================== */
 
-// Botão X do canto do modal
+/* ==========================================================================
+   01. Modais de Tarefas
+   ========================================================================== */
+
+/** Botão X do canto do modal. */
 const BOTAO_FECHAR_MODAL = '<span onclick="fecharModal()" class="modal-fechar">X</span>';
 
-// Fecha o modal. Se o conteúdo atual for uma confirmação de sucesso (data-recarregar, vindo da view),
-// recarrega a página para a lista e os cards mostrarem os dados atualizados.
+/**
+ * Fecha o modal. Se o conteúdo atual for uma confirmação de sucesso
+ * (data-recarregar), recarrega a página para atualizar os dados.
+ */
 function fecharModal() {
   document.getElementById('overlay').classList.remove('aberto');
   if (document.querySelector('#modalContent [data-recarregar]')) {
@@ -12,32 +31,29 @@ function fecharModal() {
   }
 }
 
+/** Abre o modal de criação de nova tarefa via fetch. */
 function abrirModal() {
-  // Exibe overlay
   const overlay = document.getElementById('overlay');
   overlay.classList.add('aberto');
 
-  // Limpa conteúdo anterior (evita duplicação)
   const modal = document.getElementById('modalContent');
-  // Corrigido: X apenas fecha o modal, sem redirecionar
   modal.innerHTML = BOTAO_FECHAR_MODAL;
 
-  // Carrega conteúdo da página via fetch
   fetch('index.php?controller=novaTarefa&method=novaTarefa', {
     headers: { 'X-Requested-With': 'XMLHttpRequest' }
   })
-  .then(response => response.text())
-  .then(html => {
-    modal.innerHTML += html;
-  })
-  .catch(err => {
-    modal.innerHTML += "<p class='msg-erro'>Erro ao carregar conteúdo.</p>";
-  });
+    .then(response => response.text())
+    .then(html => {
+      modal.innerHTML += html;
+    })
+    .catch(() => {
+      modal.innerHTML += "<p class='msg-erro'>Erro ao carregar conteúdo.</p>";
+    });
 
-  // Fecha ao clicar fora do card (overlay)
   overlay.onclick = function(e) { if (e.target === overlay) fecharModal(); };
 }
 
+/** Abre o modal de detalhes de uma tarefa específica. */
 function abrirModalVer(taskId) {
   const overlay = document.getElementById('overlay');
   overlay.classList.add('aberto');
@@ -49,11 +65,12 @@ function abrirModalVer(taskId) {
   })
     .then(response => response.text())
     .then(html => { modal.innerHTML += html; })
-    .catch(err => { modal.innerHTML += "<p class='msg-erro'>Erro ao carregar detalhes da tarefa.</p>"; });
+    .catch(() => { modal.innerHTML += "<p class='msg-erro'>Erro ao carregar detalhes da tarefa.</p>"; });
 
   overlay.onclick = function(e) { if (e.target === overlay) fecharModal(); };
 }
 
+/** Abre o modal de edição de uma tarefa específica. */
 function abrirModalEditar(taskId) {
   const overlay = document.getElementById('overlay');
   overlay.classList.add('aberto');
@@ -65,14 +82,12 @@ function abrirModalEditar(taskId) {
   })
     .then(response => response.text())
     .then(html => { modal.innerHTML += html; })
-    .catch(err => { modal.innerHTML += "<p class='msg-erro'>Erro ao carregar edição da tarefa.</p>"; });
+    .catch(() => { modal.innerHTML += "<p class='msg-erro'>Erro ao carregar edição da tarefa.</p>"; });
 
   overlay.onclick = function(e) { if (e.target === overlay) fecharModal(); };
 }
 
-/* Modal de confirmação para apagar uma tarefa (botão Apagar em Minhas tarefas) */
-/* O HTML fica nas views tarefa/confirmarApagarTarefa.php e tarefa/apagarTarefa.php; aqui só carregamos e enviamos. */
-
+/** Abre o modal de confirmação para apagar uma tarefa. */
 function abrirModalApagar(taskId) {
   const overlay = document.getElementById('overlay');
   overlay.classList.add('aberto');
@@ -84,12 +99,12 @@ function abrirModalApagar(taskId) {
   })
     .then(response => response.text())
     .then(html => { modal.innerHTML = html; })
-    .catch(err => { modal.innerHTML = "<p class='msg-erro'>Erro ao carregar a confirmação.</p>"; });
+    .catch(() => { modal.innerHTML = "<p class='msg-erro'>Erro ao carregar a confirmação.</p>"; });
 
   overlay.onclick = function(e) { if (e.target === overlay) fecharModal(); };
 }
 
-// Envia a exclusão e mostra o resultado (confirmação ou erro) no próprio modal
+/** Envia a exclusão da tarefa e exibe o resultado no próprio modal. */
 function confirmarApagar(taskId) {
   const modal = document.getElementById('modalContent');
 
@@ -103,13 +118,14 @@ function confirmarApagar(taskId) {
   })
     .then(response => response.text())
     .then(html => { modal.innerHTML = html; })
-    .catch(err => { modal.innerHTML = "<p class='msg-erro'>Erro ao apagar tarefa.</p>"; });
+    .catch(() => { modal.innerHTML = "<p class='msg-erro'>Erro ao apagar tarefa.</p>"; });
 }
 
+/* ==========================================================================
+   02. Modal de Exclusão de Conta
+   ========================================================================== */
 
-/* Modal de confirmação para apagar a conta (aberto pelo menu de Definições) */
-/* O HTML do modal fica na view views/definicoes/apagarConta.php; aqui só carregamos e controlamos o comportamento. */
-
+/** Abre o modal de confirmação para apagar a conta (menu de Definições). */
 function abrirModalApagarConta() {
   const overlay = document.getElementById('overlay');
   overlay.classList.add('aberto');
@@ -125,99 +141,34 @@ function abrirModalApagarConta() {
       const campo = document.getElementById('confirmaApagarConta');
       if (campo) campo.focus();
     })
-    .catch(err => { modal.innerHTML = "<p class='msg-erro'>Erro ao carregar a confirmação.</p>"; });
+    .catch(() => { modal.innerHTML = "<p class='msg-erro'>Erro ao carregar a confirmação.</p>"; });
 
   overlay.onclick = function(e) { if (e.target === overlay) fecharModal(); };
 }
 
-// Confere se o texto digitado é exatamente a palavra definida pelo controller (lida do data-palavra da view)
+/** Confere se o texto digitado é exatamente a palavra definida em data-palavra. */
 function palavraApagarContaConfere() {
   const campo = document.getElementById('confirmaApagarConta');
   if (!campo) return false;
   return campo.value.trim() === campo.dataset.palavra;
 }
 
-// Habilita o botão Apagar somente quando a palavra digitada for exatamente a esperada
+/** Habilita o botão Apagar somente quando a palavra digitada confere. */
 function verificarConfirmacaoApagarConta() {
   document.getElementById('btnConfirmarApagarConta').disabled = !palavraApagarContaConfere();
 }
 
+/** Redireciona para a rota de confirmação de exclusão de conta. */
 function confirmarApagarConta() {
-  // Confere de novo antes de seguir (o botão desabilitado sozinho não é garantia)
   if (!palavraApagarContaConfere()) return;
   window.location.href = 'index.php?controller=usuario&method=apagarContaConfirmada';
 }
 
-// Delegação de eventos para elementos injetados dinamicamente nos modais
-document.addEventListener('input', function(e) {
-  if (e.target.id === 'confirmaApagarConta') {
-    verificarConfirmacaoApagarConta();
-  }
-});
+/* ==========================================================================
+   03. Menu Lateral & Navegação
+   ========================================================================== */
 
-document.addEventListener('click', function(e) {
-  if (e.target.closest('[data-sem-acao="1"]')) {
-    e.preventDefault();
-    return;
-  }
-  if (e.target.closest('[data-fechar-modal]')) {
-    fecharModal();
-    return;
-  }
-  const acaoEl = e.target.closest('[data-acao]');
-  if (acaoEl) {
-    const acao = acaoEl.dataset.acao;
-    if (acao === 'toggle-menu') {
-      toggleMenu();
-      return;
-    }
-    if (acao === 'abrir-modal-nova-tarefa') {
-      e.preventDefault();
-      abrirModal();
-      return;
-    }
-    if (acao === 'ver-tarefa') {
-      abrirModalVer(acaoEl.dataset.taskId);
-      return;
-    }
-    if (acao === 'editar-tarefa') {
-      abrirModalEditar(acaoEl.dataset.taskId);
-      return;
-    }
-    if (acao === 'apagar-tarefa') {
-      abrirModalApagar(acaoEl.dataset.taskId);
-      return;
-    }
-    if (acao === 'confirmar-apagar-tarefa') {
-      confirmarApagar(acaoEl.dataset.taskId);
-      return;
-    }
-  }
-  if (e.target.closest('#btnConfirmarApagarConta')) {
-    confirmarApagarConta();
-  }
-});
-
-/* Envio dos formulários que estão dentro de um modal (Nova tarefa, Editar tarefa).
-   O envio é feito via fetch e a resposta do controller (view salvar.php / atualizar.php)
-   substitui o conteúdo do modal: o formulário com a mensagem de erro, ou a confirmação de sucesso. */
-document.addEventListener('submit', function(e) {
-  const form = e.target;
-  if (!form.closest('#modalContent')) return;
-  e.preventDefault();
-
-  const modal = document.getElementById('modalContent');
-
-  fetch(form.action, {
-    method: 'POST',
-    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-    body: new FormData(form)
-  })
-    .then(response => response.text())
-    .then(html => { modal.innerHTML = BOTAO_FECHAR_MODAL + html; })
-    .catch(err => { modal.insertAdjacentHTML('beforeend', "<p class='msg-erro'>Erro ao enviar o formulário.</p>"); });
-});
-
+/** Oculta o tooltip flutuante do menu lateral. */
 function ocultarTooltipMenu() {
   const tooltip = document.querySelector(".menu-tooltip");
   if (tooltip) {
@@ -225,6 +176,7 @@ function ocultarTooltipMenu() {
   }
 }
 
+/** Alterna o estado expandido/retraído do menu lateral retrátil. */
 function toggleMenu() {
   const menu = document.querySelector(".menu-lateral-slide");
   if (!menu) return;
@@ -254,44 +206,98 @@ function toggleMenu() {
   }
 }
 
+/* ==========================================================================
+   04. Delegação Global de Eventos (input, click, submit)
+   ========================================================================== */
 
-function togglelogo() {
-  const menu = document.querySelector(".logo-login");
-  const estaRetraido = menu.classList.contains("mini");
-
-  if (estaRetraido) {
-    menu.classList.add("expandindo");
-    menu.classList.remove("retraido");
-
-    menu.addEventListener("transitionend", function aoTerminarExpandir(e) {
-      if (e.propertyName === "width") {
-        menu.removeEventListener("transitionend", aoTerminarExpandir);
-        const spans = menu.querySelectorAll("a span");
-        spans.forEach(span => { span.classList.add('opacidade-zero'); });
-        menu.classList.remove("expandindo");
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            spans.forEach(span => { span.classList.remove('opacidade-zero'); });
-          });
-        });
-      }
-    });
-  } else {
-    menu.classList.remove("expandindo");
-    menu.classList.add("retraido");
+document.addEventListener('input', function(e) {
+  if (e.target.id === 'confirmaApagarConta') {
+    verificarConfirmacaoApagarConta();
   }
-}
+});
 
+document.addEventListener('click', function(e) {
+  if (e.target.closest('[data-sem-acao="1"]')) {
+    e.preventDefault();
+    return;
+  }
+  if (e.target.closest('[data-fechar-modal]')) {
+    fecharModal();
+    return;
+  }
 
+  const acaoEl = e.target.closest('[data-acao]');
+  if (acaoEl) {
+    const acao = acaoEl.dataset.acao;
+    if (acao === 'toggle-menu') {
+      toggleMenu();
+      return;
+    }
+    if (acao === 'abrir-modal-nova-tarefa') {
+      e.preventDefault();
+      abrirModal();
+      return;
+    }
+    if (acao === 'ver-tarefa') {
+      abrirModalVer(acaoEl.dataset.taskId);
+      return;
+    }
+    if (acao === 'editar-tarefa') {
+      abrirModalEditar(acaoEl.dataset.taskId);
+      return;
+    }
+    if (acao === 'apagar-tarefa') {
+      abrirModalApagar(acaoEl.dataset.taskId);
+      return;
+    }
+    if (acao === 'confirmar-apagar-tarefa') {
+      confirmarApagar(acaoEl.dataset.taskId);
+      return;
+    }
+  }
 
-/* Inicialização da página (executa quando o HTML termina de carregar) */
+  if (e.target.closest('#btnConfirmarApagarConta')) {
+    confirmarApagarConta();
+  }
+});
+
+/** Envio dos formulários dentro de modais (Nova tarefa, Editar tarefa) via fetch. */
+document.addEventListener('submit', function(e) {
+  const form = e.target;
+  if (!form.closest('#modalContent')) return;
+  e.preventDefault();
+
+  const modal = document.getElementById('modalContent');
+
+  fetch(form.action, {
+    method: 'POST',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    body: new FormData(form)
+  })
+    .then(response => response.text())
+    .then(html => { modal.innerHTML = BOTAO_FECHAR_MODAL + html; })
+    .catch(() => { modal.insertAdjacentHTML('beforeend', "<p class='msg-erro'>Erro ao enviar o formulário.</p>"); });
+});
+
+/* ==========================================================================
+   05. Inicialização da Página (DOMContentLoaded)
+   ========================================================================== */
+
 document.addEventListener("DOMContentLoaded", function() {
-  /* Alerta de sessão expirada na tela de login */
+  /* --- 5.1 Sessão expirada & paginação --- */
   if (document.querySelector(".login-wrapper[data-sessao-expirada='1']")) {
     alert("Sua sessão expirou por inatividade. Faça login novamente.");
   }
 
-  /* Tooltip flutuante do menu lateral quando recolhido */
+  const selectPorPagina = document.querySelector('[data-acao="mudar-por-pagina"]');
+  if (selectPorPagina) {
+    selectPorPagina.addEventListener('change', function() {
+      const porPagina = encodeURIComponent(this.value);
+      window.location.href = 'index.php?controller=tarefa&method=gestaoTarefa&pagina=1&por_pagina=' + porPagina;
+    });
+  }
+
+  /* --- 5.2 Tooltip do menu lateral recolhido --- */
   const menuLateral = document.querySelector(".menu-lateral-slide");
   if (menuLateral) {
     const tooltip = document.createElement("div");
@@ -330,7 +336,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
   }
 
-  /* Destaque ativo nas listas de seções por âncora (ex.: Estatísticas) */
+  /* --- 5.3 Navegação por âncoras (Estatísticas) --- */
   document.querySelectorAll(".menu-secoes").forEach(menuSecoes => {
     if (menuSecoes.querySelector("[data-secao]")) return;
 
@@ -370,15 +376,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
   });
 
-  const selectPorPagina = document.querySelector('[data-acao="mudar-por-pagina"]');
-  if (selectPorPagina) {
-    selectPorPagina.addEventListener('change', function() {
-      const porPagina = encodeURIComponent(this.value);
-      window.location.href = 'index.php?controller=tarefa&method=gestaoTarefa&pagina=1&por_pagina=' + porPagina;
-    });
-  }
-
-  /* Página de Definições: troca de seções, modal de apagar conta e saudação personalizada */
+  /* --- 5.4 Definições (seções, excluir conta, saudação) --- */
   function mostrarSecao(qual) {
     document.querySelectorAll('.conteudo-secoes > section').forEach(function(secao) {
       secao.classList.toggle('oculto', secao.id !== qual);

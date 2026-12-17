@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/../models/tarefaModel.php';  // Importa o model da tarefa para acesso aos dados
-require_once __DIR__ . '/authController.php';        // Importa controller de autenticação (se necessário)
 
 class tarefaController {
 
@@ -23,11 +22,9 @@ class tarefaController {
             'titulo'                => $valores['titulo'] ?? '',
             'tipotarefa'            => $valores['tipotarefa'] ?? '',
             'dataVencimento'        => $valores['datafim'] ?? $dataPadrao->format('Y-m-d\TH:i'),
-            'dataMinima'            => $dataPadrao->format('Y-m-d\TH:i'),
             'prioridadePadrao'      => $valores['prioridade'] ?? 'média',
             'descricaoConteudo'     => $valores['descricao'] ?? '',
             'descricaoPlaceholder'  => 'Digite aqui (máx. 280 caracteres)',
-            'anoAtual'              => date('Y'),
             'erro'                  => $erro
         ];
     }
@@ -134,8 +131,7 @@ class tarefaController {
             'descricao'      => $tarefa['task_descricao'] ?? '',
             'tipo'           => $tarefa['task_tipotarefa'] ?? '',
             'prioridade'     => $tarefa['task_prioridade'] ?? '',
-            'dataVencimento' => $tarefa['task_datafim'] ?? '',
-            'dataMinima'     => date('Y-m-d\TH:i')
+            'dataVencimento' => $tarefa['task_datafim'] ?? ''
         ];
     }
 
@@ -156,7 +152,6 @@ class tarefaController {
             'tipo'           => $tarefa['task_tipotarefa'] ?? '',
             'prioridade'     => $tarefa['task_prioridade'] ?? '',
             'dataVencimento' => $tarefa['task_datafim'] ?? '',
-            'dataMinima'     => date('Y-m-d\TH:i'),
             'erro'           => null
         ];
     }
@@ -189,8 +184,7 @@ class tarefaController {
                 'tipotarefa'  => $tipotarefa,
                 'prioridade'  => $prioridade,
                 'datafim'     => $datafim,
-                'descricao'   => $descricao,
-                'status'      => 'pendente'
+                'descricao'   => $descricao
             ]);
 
             if ($resultado['sucesso']) {
@@ -207,7 +201,6 @@ class tarefaController {
             'tipo'           => $tipotarefa,
             'prioridade'     => $prioridade,
             'dataVencimento' => $datafim,
-            'dataMinima'     => date('Y-m-d\TH:i'),
             'erro'           => $erro
         ];
     }

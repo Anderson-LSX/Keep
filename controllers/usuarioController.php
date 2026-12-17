@@ -10,8 +10,6 @@ class usuarioController {
             exit;
         }
 
-        require_once __DIR__ . '/../models/usuarioModel.php';
-
         $usuarioModel = new usuarioModel();
 
         $id = $_SESSION['usuario_id'];
@@ -39,8 +37,6 @@ class usuarioController {
             header("Location: index.php?controller=auth&method=login");
             exit;
         }
-
-        require_once __DIR__ . '/../models/usuarioModel.php';
 
         $usuarioModel = new usuarioModel();
 
@@ -85,8 +81,6 @@ class usuarioController {
         exit;
     }
 
-    // Inclui o model para poder atualizar o usuário
-    require_once __DIR__ . '/../models/usuarioModel.php';
     $usuarioModel = new usuarioModel();
 
     // Chama o método para atualizar o usuário no banco de dados

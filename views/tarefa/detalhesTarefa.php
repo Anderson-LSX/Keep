@@ -1,10 +1,3 @@
-<?php
-if (!isset($dadosParaView)) {
-    echo "ERRO: dadosParaView não está definido.";
-    exit;
-}
-?>
-
 <!-- Conteúdo do modal "Ver" (carregado via fetch pelo script.js - abrirModalVer) -->
 <h2>Detalhes da Tarefa</h2>
 

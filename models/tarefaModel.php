@@ -68,34 +68,6 @@ class tarefaModel {
         }
     }
 
-    public function listarTarefasPorUsuario(int $usu_id): array {
-        try {
-            // Prepara a query para buscar os campos desejados da tabela TAREFAS
-            $stmt = $this->pdo->prepare("
-                SELECT 
-                    TASK_ID,           
-                    TASK_TITULO,       
-                    TASK_TIPOTAREFA,   
-                    TASK_DATAFIM,      
-                    TASK_PRIORIDADE,   
-                    TASK_STATUS        
-                FROM TAREFAS
-                WHERE USU_ID = :usu_id    
-                ORDER BY TASK_DATAFIM ASC
-            ");
-
-            // Executa a query substituindo :usu_id pelo valor do usuário
-            $stmt->execute([':usu_id' => $usu_id]);
-
-            // Retorna todas as linhas resultantes como array associativo
-            return $stmt->fetchAll();
-
-        } catch (PDOException $e) {
-            // Em caso de erro, retorna array vazio para evitar quebra da aplicação
-            return [];
-        }
-    }
-
     /**
      * Conta o total de tarefas de um usuário para cálculo de paginação.
      */

@@ -25,14 +25,7 @@
 <!-- Card com o formulário -->
 <div class="card">
 
-<?php if (!empty($_GET['sucesso'])): ?>
-    <div class="msg-sucesso msg-sucesso-form">
-        Dados atualizados com sucesso!
-    </div>
-<?php endif; ?>
-
     <form action="index.php?controller=usuario&method=salvarEdicao" method="POST">
-        <input type="hidden" name="usu_id" value="<?= htmlspecialchars($dadosParaView['id'] ?? '') ?>">
 
         <label for="nome">Nome:</label><br>
         <input type="text" id="nome" name="nome" required

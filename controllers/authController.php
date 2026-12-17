@@ -189,9 +189,8 @@ class authController {
     // Recupera dados e erros da sessão se existirem
     $erros = $_SESSION['erros_cadastro'] ?? [];
     $dados = $_SESSION['dados_cadastro'] ?? [];
-    $sucesso = $_SESSION['sucesso_cadastro'] ?? null;
 
-    unset($_SESSION['erros_cadastro'], $_SESSION['dados_cadastro'], $_SESSION['sucesso_cadastro']);
+    unset($_SESSION['erros_cadastro'], $_SESSION['dados_cadastro']);
 
     return [
         'errosPrincipal' => $erros['principal'] ?? null,
@@ -200,8 +199,7 @@ class authController {
         'apelidoVal' => htmlspecialchars($dados['apelido'] ?? ''),
         'idadeVal' => htmlspecialchars($dados['idade'] ?? ''),
         'loginVal' => htmlspecialchars($dados['login'] ?? ''),
-        'aceitaTermosChecked' => !empty($dados['aceitaTermos']) ? 'checked' : '',
-        'sucesso' => $sucesso
+        'aceitaTermosChecked' => !empty($dados['aceitaTermos']) ? 'checked' : ''
     ];
 }
 

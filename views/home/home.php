@@ -7,9 +7,6 @@
 
 <!-- Um futuro card interativo-->
     <div class="card-interativo">Naquela direção 👈 vive um Chapeleiro. E naquela outra direção 👉 vive uma Lebre de Março. Visite qualquer um dos dois: ambos são loucos. 😸😹🐈</div>
-<!-- Linha divisória 
-
--->
 
 <!-- DIV PAI dos Cards estatísticos -->
     <div class="card-views-home-father">

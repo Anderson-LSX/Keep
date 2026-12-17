@@ -29,7 +29,6 @@ class homeController {
 
         // Monta array para passar à view
         $dadosParaView = [
-            'anoAtual' => date('Y'),
             'saudacao' => $saudacao,
             'nomeParaExibir' => $nomeParaExibir,
             'proximasTarefasQtd' => $proximasTarefasQtd,

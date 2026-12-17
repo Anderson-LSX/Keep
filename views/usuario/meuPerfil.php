@@ -18,11 +18,6 @@
 
 <!-- Card com dados do perfil -->
 <div class="card card-relativo">
-    <!-- Botão de edição no canto superior direito -->
-    
-
-   
-
     <p><strong>Nome:</strong> <?= htmlspecialchars($dadosParaView['nome']) ?></p>
     <p><strong>ID do Usuário:</strong> <?= htmlspecialchars($dadosParaView['id']) ?></p>
     <p><strong>Apelido:</strong> <?= !empty($dadosParaView['apelido']) ? htmlspecialchars($dadosParaView['apelido']) : '—' ?></p>

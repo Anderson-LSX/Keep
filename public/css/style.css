@@ -1,17 +1,31 @@
-/*================== geral ==================*/
+/* ==========================================================================
+   FOLHA DE ESTILOS PRINCIPAL — ORGANIZADOR MVC (2-DO-IT)
+   Padrão de organização: ITCSS / SMACSS (Tokens -> Base -> Layout -> Componentes -> Páginas)
+   ==========================================================================
+   ÍNDICE:
+   01. Design Tokens (:root)
+   02. Base & Reset
+   03. Layout: Menu Lateral
+   04. Layout: Breadcrumbs
+   05. Layout: Footer
+   06. Layout: Utilitários de Espaçamento
+   07. Layout: Seções com Menu Interno (Estatísticas / Definições)
+   08. Layout: Duas Caixas (Configurações)
+   09. Componentes: Cards
+   10. Componentes: Formulários
+   11. Componentes: Botões
+   12. Componentes: Tabelas
+   13. Componentes: Modais
+   14. Componentes: Mensagens & Alertas
+   15. Componentes: Skeleton Loading
+   16. Páginas: Autenticação & Login
+   17. Páginas: Gestão de Tarefas
+   18. Páginas: Definições
+   ========================================================================== */
+/* ==========================================================================
+   01. Design Tokens (:root)
+   ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap');
-/* Cor de fundo do site e fonte*/
-body {
-    font-family: 'Roboto', sans-serif;
-    background-color: #f3f4f6;
-    margin-right: 0px;
-}
-
-
-/*================== paleta de cores (variações de #18252F) ==================
-   Cor base: #18252F. Todos os botões, tags, ícones e destaques do site usam estas variáveis.
-   Para trocar a cor do site inteiro, basta alterar os valores abaixo. */
 :root {
     --cor-primaria: #18252F;              /* base: botões, ícones, destaques */
     --cor-primaria-hover: #2A3F50;        /* hover: um pouco mais claro */
@@ -24,41 +38,26 @@ body {
     --cor-desabilitado: #A9B3BC;          /* fundo de botão desabilitado */
     --cor-texto-desabilitado: #EEF1F4;    /* texto de botão desabilitado */
     --cor-foco: rgba(24, 37, 47, 0.25);   /* anel de foco (acessibilidade) */
-    --cor-destaque-suave: rgba(0, 0, 0, 0.07); /* leve esfumado preto translúcido (destaque do menu lateral) */
     --cor-perigo: #9c0000;                /* ações destrutivas (vermelho semântico) */
     --cor-perigo-hover: #b00000;
     --cor-perigo-active: #7a0000;
 }
 
-/*================== menu lateral ==================*/
+/* ==========================================================================
+   02. Base & Reset
+   ========================================================================== */
 
-/* prototipo de menu lateral customizado */
-.menu-lateral-msn {
-    position: fixed;
-    left: 20px;
-    top: 40%;
-    transform: translateY(-50%);
-    width: 150px;
-    padding: 20px;
-    border: 1px solid black;
+@import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap');
+/* Cor de fundo do site e fonte*/
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: #f3f4f6;
+    margin-right: 0px;
 }
-/* menu lateral padrão */
-.menu-lateral-default {
-    position: fixed;
-    left: 20px;
-    top: 40%;
-    transform: translateY(-50%);
-    width: 150px;
-    padding: 20px;
-    border: 1px solid #E0E0E0;
-    background-color: #FFFFFF;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    z-index: 1;
-}
-/* Objetos do menu lateral padrão */
-.menu-lateral-default ul {
-   list-style: none; padding: 0;
-}
+
+/* ==========================================================================
+   03. Layout: Menu Lateral
+   ========================================================================== */
 
 /* Menu lateral retrátil: painel flutuante com cantos arredondados.
    Aberto: cabeçalho (botão recolher) e itens em pílula com destaque ativo.
@@ -385,304 +384,9 @@ body {
     background-color: rgba(156, 0, 0, 0.20);
 }
 
-/*================== cards ==================*/
-
-/*Estrutura padrão do tipo card*/
-.card {
-    background-color: #FFFFFF;
-    border-radius: 20px;
-    border: 1px solid var(--cor-fundo-ativo);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
-    margin-left: var(--margem-esq, 250px);
-    margin-bottom: 20px;
-    margin-right: var(--margem-dir, 220px);
-    padding: 28px 30px;
-}
-/* Estrutura card login */
-.card-login {
-    background-color: #FFFFFF;
-    border-radius: 20px;
-    border: 1px solid var(--cor-fundo-ativo);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
-    padding: 40px 60px;
-    margin: 60px auto;
-    max-width: 400px;
-}
-
-/* Fundo exclusivo da tela de login */
-.login-bg-stripe {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 35%;
-    height: 100%;
-    background-color: var(--cor-primaria);
-    z-index: 0;
-}
-
-/* Container que posiciona o card de login na tela */
-.login-wrapper {
-    position: fixed;
-    top: 50%;
-    left: 35%;
-    transform: translate(-50%, -50%);
-    z-index: 1;
-}
-
-.logo-login {
-    display: block;
-    margin: 0 auto 2px auto;
-    height: 200px;
-}
-
-/* Estrutura card headers */
-.card-headers {
-    background-color: #FFFFFF;
-    border-radius: 20px;
-    border: 1px solid var(--cor-fundo-ativo);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
-    margin-top: 20px;
-    margin-left: var(--margem-esq, 250px);
-    margin-right: var(--margem-dir, 220px);
-    margin-bottom: 20px;
-    padding: 24px 30px;
-    box-sizing: border-box;
-}
-/* Estrutura para o contêiner dos cards de views numericas da home */
-.card-views-home-father {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  margin-left: var(--margem-esq, 250px);
-  margin-right: var(--margem-dir, 220px);
-  
-}
-
-/* Cards de views numéricas da home */
-.card-views-home {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    flex: 1;
-    background-color: #FFFFFF;
-    border-radius: 20px;
-    border: 1px solid var(--cor-fundo-ativo);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
-    margin-bottom: 20px;
-    padding: 24px;
-    box-sizing: border-box;
-    width: auto;
-    height: auto;
-    min-height: 120px;
-}
-
-/* Rótulo do card numérico */
-.card-views-home span {
-    display: block;
-    font-size: 14px;
-    color: #6b7280;
-}
-
-/* Número em destaque */
-.card-views-home p {
-    margin: 12px 0 0 0;
-    font-size: 44px;
-    font-weight: 700;
-    line-height: 1;
-    color: #111111;
-}
-
-
-/* Primeiro card em destaque, escuro */
-.card-views-home:first-child {
-    background-color: var(--cor-primaria);
-}
-.card-views-home:first-child span {
-    color: #ffffff;
-}
-.card-views-home:first-child p {
-    color: #ffffff;
-}
-
-.card-static{
-    position: relative;
-    margin: 20px var(--margem-dir, 250px) 80px var(--margem-esq, 220px);
-    box-sizing: border-box;
-    background-color: #FFFFFF;
-    border-radius: 20px;
-    border: 1px solid var(--cor-fundo-ativo);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
-    padding: 40px;
-
-}
-/* Título e texto explicativo do card header */
-.card-headers h1 {
-    margin: 0;
-    font-size: 32px;
-    font-weight: 500;
-    line-height: 1.25;
-    color: var(--cor-primaria);
-}
-
-.card-headers p {
-    margin: 8px 0 0 0;
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--cor-primaria-suave);
-}
-
-/* Linha divisória dentro dos cards */
-.card hr {
-    border: 0;
-    border-top: 1px solid #eeeeee;
-    margin: 16px 0 0 0;
-}
-
-.titulo-secao {
-    font-size: 20px;
-    font-weight: 500;
-       /* mantém largura e posicionamento originais */
-}
-
-.card-interativo {
-    margin: 20px var(--margem-dir, 220px) 20px var(--margem-esq, 250px);
-    box-sizing: border-box;
-    background-color: #ceffdb;
-    border-radius: 20px;
-    border: 3px solid #00d6529d;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
-    padding: 28px 30px;
-    font-size: 16px;
-    font-weight: 400;
-    color: #555555;
-}
-
-/*================== formulários ==================*/
-
-/* Estilo campos de formulário */
-input, textarea, select {
-    background-color: #FFFFFF;
-    border-radius: 8px;
-    border: 1px solid rgb(165, 165, 165);
-   
-    padding: 12px;
-    margin-bottom: 16px;
-    width: 100%;
-    max-width: 400px;
-    box-sizing: border-box;
-}
-
-/* Foco dos campos: borda e anel na cor da paleta */
-input:focus, textarea:focus, select:focus {
-    outline: none;
-    border-color: var(--cor-primaria);
-    box-shadow: 0 0 0 3px var(--cor-foco);
-}
-
-/* Checkbox e radio na cor da paleta */
-input[type="checkbox"], input[type="radio"] {
-    accent-color: var(--cor-primaria);
-}
-
-/* Links sem classe própria */
-a {
-    color: var(--cor-primaria);
-}
-
-
-/*================== botões gerais ==================*/
-
-/* Estilo visual botões (e links estilizados como botão: .btn-padrao / .btn-voltar) */
-button,
-.btn-padrao,
-.btn-voltar {
-    display: inline-block;
-    border-radius: 6px;
-    padding: 10px 16px;
-    background-color: var(--cor-primaria);
-    color: white;
-    border: none;
-    font-weight: bold;
-    font-size: 13.3333px;
-    font-family: Arial, sans-serif;
-    text-decoration: none;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    transition: background-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-/* Estados do botão padrão (e dos links com o mesmo visual) */
-button:hover:not(:disabled),
-.btn-padrao:hover,
-.btn-voltar:hover {
-    background-color: var(--cor-primaria-hover);
-}
-button:active:not(:disabled),
-.btn-padrao:active,
-.btn-voltar:active {
-    background-color: var(--cor-primaria-active);
-}
-button:focus-visible,
-.btn-padrao:focus-visible,
-.btn-voltar:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px var(--cor-foco);
-}
-button:disabled {
-    background-color: var(--cor-desabilitado);
-    color: var(--cor-texto-desabilitado);
-    box-shadow: none;
-    cursor: not-allowed;
-}
-
-/* Botão outlined (secundário): fundo transparente, borda e texto na cor primária */
-.btn-outline {
-    background-color: transparent;
-    color: var(--cor-primaria);
-    border: 1px solid var(--cor-primaria);
-    box-shadow: none;
-}
-.btn-outline:hover:not(:disabled) {
-    background-color: var(--cor-fundo-suave);
-}
-.btn-outline:active:not(:disabled) {
-    background-color: var(--cor-fundo-ativo);
-}
-.btn-outline:disabled {
-    background-color: transparent;
-    color: var(--cor-desabilitado);
-    border-color: var(--cor-desabilitado);
-}
-/* Estilos visuais botão voltar */
-.button-voltar {
-    position: absolute;
-    top: 40px;
-    left: 20px;
-}
-
-.button-voltar.voltar {
-    
-           display: inline-block;
-           padding: 10px 15px;
-           background-color: white;
-           border: 1px solid black;
-           text-decoration: none;
-           color: black;
-           font-weight: bold;
-}
-/* Estilo visual botões de aba em settings */
-.button-aba-settings{
-flex: 1;
-padding: 10px;
-border: none;
-font-weight: bold;
-cursor: pointer;
-border-bottom: 2px solid black;
-background-color: white;
-}
-
-
-/*================== Breadcrumbs ==================*/
+/* ==========================================================================
+   04. Layout: Breadcrumbs
+   ========================================================================== */
 
 /* Estilo visual Breadcrumbs */
 .breadcrumbs {
@@ -702,8 +406,9 @@ background-color: white;
   color: #555;
 }
 
-
-/*================== Footer ==================*/
+/* ==========================================================================
+   05. Layout: Footer
+   ========================================================================== */
 
 /* Footer fixo todas as paginas exceto modais */
 .footer {
@@ -725,542 +430,18 @@ background-color: white;
     font-weight: 400;  
 }
 
-
-/*================== Tabelas ==================*/
-
-/* Tabela de tarefas */
-.tabela-tarefas {
-  border-collapse: collapse;
-  width: 100%;
-  
-}
-
-/* Table headers */
-.tabela-tarefas th {
-  background-color: transparent;
-  color: #8a8f98;
-  font-size: 13px;
-  padding: 12px;
-  text-align: left;
-  border-bottom: 1px solid #eeeeee;
-  font-weight: 500;
-}
-
-/* Table cells */
-.tabela-tarefas td {
-  padding: 14px 12px;
-  border-bottom: 1px solid #f1f2f4;
-  color: #222222;
-}
-/* Table rows on hover */
-.tabela-tarefas tr:hover {
-  background-color: #f7f7fb;
-}
-/* Linhas (rows) ímpares da tabela */
-.tabela-tarefas tbody tr:nth-child(odd) {
-  background-color: transparent;
-}
-/* Linhas (rows) pares da tabela */
-.tabela-tarefas tbody tr:nth-child(even) {
-  background-color: transparent;
-}
-/* Com o zebrado removido, o hover precisa vencer os fundos transparentes das linhas */
-.tabela-tarefas tbody tr:hover {
-  background-color: #f7f7fb;
-}
-/* Recurso visual para tabela vazia */
-.sem-tarefas {
-  text-align: center;
-  font-style: italic;
-  color: #777;
-}
-
-.sem-tarefas-info{
-  margin: 0 0 20px 0;
-  background-color: #f7f7f9;
-  padding: 14px 16px;
-  text-align: left;
-  border: none;
-  border-radius: 12px;
-  font-weight: 400;
-  color: #777777;
-  box-shadow: none;
-}
-
-
-/*================== Objetos de tabela ==================*/
-
-/* Status */
-.status {
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-weight: bold;
-  color: #fff;
-}
-
-.status-concluída { background-color: #5cb85c; }
-.status-atrasada { background-color: #f04e4e; }
-.status-pendente { background-color: #d69200; }
-.status-andamento { background-color: #5f4fec; }
-
-/* Prioridade */
-.tag {
-  display: inline-block;
-  padding: 3px 6px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: bold;
-  color: #fff;
-  height: 20px;
-  width: 60px;
-  text-align: center;
-}
-
-.prioridade-alta { background-color: var(--cor-primaria); }
-.prioridade-alta::after { content: "🟩"; }
-.prioridade-média { background-color: var(--cor-primaria-suave); }
-.prioridade-média::after { content: "🟨"; }
-.prioridade-baixa { background-color: var(--cor-primaria-clara); }
-.prioridade-baixa::after { content: "🟥"; }
-
-/* Botões de ação dentro da tabela */
-.acoes {
-  text-align: center;
-}
-
-.btn {
-  border: none;
-  cursor: pointer;
-  margin: 0 2px;
-  font-size: 16px;
-  padding: 5px 5px;
-  border-radius: 8px;
-}
-
-.btn.ver { background-color: var(--cor-fundo-ativo); color: var(--cor-primaria); }
-.btn.editar { background-color: var(--cor-primaria); color: #fff; }
-.btn.apagar { background-color: var(--cor-perigo); color: #fff; }
-.btn.ver:hover { background-color: var(--cor-fundo-ativo-hover); }
-.btn.editar:hover { background-color: var(--cor-primaria-hover); }
-.btn.apagar:hover { background-color: var(--cor-perigo-hover); }
-.btn.ver:active { background-color: var(--cor-primaria-clara); }
-.btn.editar:active { background-color: var(--cor-primaria-active); }
-.btn.apagar:active { background-color: var(--cor-perigo-active); }
-
-
-/*================== Objetos em geral ==================*/
-
-spam {
-  color: black;
-}
+/* ==========================================================================
+   06. Layout: Utilitários de Espaçamento
+   ========================================================================== */
 
 /* Area segura: Bloco invisivel para que objetos não fiquem atrás do footer */
 .area-segura {
     padding: 20px;
   }
 
-  /*================== Modais ==================*/
-
-  /* Overlay do modal: Fundo escuro */
- #overlay {
-    position: fixed; 
-    width: 100vw; height: 100vh; 
-    top: 0; left: 0;
-    background: rgba(0,0,0,0.5); 
-    display: none; 
-    justify-content: center; 
-    align-items: center;
-    z-index: 100;
- }
- /* Overlay aberto (classe alternada pelo script.js ao abrir/fechar os modais) */
- #overlay.aberto {
-    display: flex;
- }
-
- /* Conteúdo do modal */
-#modalContent {
-    font-size: 14px;
-    background: #fff; 
-    padding: 20px; 
-    border-radius: 20px; 
-    top: 5%; left: 40%; 
-    max-width: 400px; 
-    position: fixed; 
-    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-    z-index: 101;
-}
-
-  /* X de fechar no canto superior direito do modal
-     (é um <span> clicável, inserido pelo script.js em cada modal) */
-  #modalContent .modal-fechar {
-      cursor: pointer;          /* mostra a "mãozinha" ao passar o mouse */
-      position: absolute;       /* posicionado em relação ao #modalContent */
-      top: 10px;
-      right: 15px;
-      font-size: 20px;
-      font-weight: bold;
-      color: #000;
-  }
-
-  /* Estilo único para o conteúdo (formulário) de todos os modais */
-  .modal-form label {
-      font-weight: bold;
-  }
-
-  /* Campos dos modais: a aparência (borda, raio, padding, fundo) vem da regra global
-     de input/textarea/select; aqui fica só o que é próprio do modal (largura e espaçamento) */
-  .modal-form input,
-  .modal-form textarea,
-  .modal-form select {
-      width: 100%;
-      margin-bottom: 20px;
-      box-sizing: border-box;
-  }
-
-  .modal-form .acoes-modal {
-      text-align: right;
-      margin-top: 20px;
-  }
-
-  /* Espaço entre os botões de ação dos modais */
-  .modal-form .acoes-modal button {
-      margin-left: 10px;
-  }
-
-  /* Botão de ação destrutiva (mesmo vermelho do botão Apagar da tabela) */
-  .btn-perigo {
-      background-color: var(--cor-perigo);
-  }
-  .btn-perigo:hover:not(:disabled) {
-      background-color: var(--cor-perigo-hover);
-  }
-  .btn-perigo:active:not(:disabled) {
-      background-color: var(--cor-perigo-active);
-  }
-
-
-  .radiobox-modais {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 10px;"
-  }
-
-
-/*================== skeleton (carregamento simulado após o login) ==================
-   Silhueta da home: usa as mesmas classes de card da home (.card-headers, .card-interativo,
-   .card-views-home e .card), então tamanhos e espaçamentos são os mesmos. Só o conteúdo vira barras.
-   Não usa JavaScript: a animação "skeleton-saida" faz o desaparecimento sozinha.
-   Duração: fica visível por 1,8s (atraso da animação) e some em 0,5s. */
-
-/* Cobre exatamente a caixa cinza do conteúdo (mesma geometria do .main-content) */
-.skeleton-pagina {
-    /* mesmas margens laterais que os cards recebem dentro do .main-content */
-    --margem-esq: 50px;
-    --margem-dir: 50px;
-    /* cores do brilho das barras (os cards escuros/verdes redefinem abaixo) */
-    --sk-claro: var(--cor-fundo-suave);
-    --sk-escuro: var(--cor-fundo-ativo);
-
-    position: fixed;
-    top: 80px;
-    left: 250px;
-    right: 20px;
-    bottom: 40px;
-    box-sizing: border-box;
-    padding-top: 20px;
-    overflow: hidden;
-    background-color: #f3f4f6;
-    border-radius: 20px;
-    z-index: 1;                 /* acima do conteúdo, abaixo da borda da moldura e do menu */
-    pointer-events: none;
-    transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-    animation: skeleton-saida 0.5s ease 2.5s forwards;
-}
-
-.menu-lateral-slide.retraido ~ .skeleton-pagina {
-    left: 104px;
-}
-
-/* Barras com brilho que corre da esquerda para a direita.
-   O "respiro" acima e abaixo de cada barra é uma borda transparente (e não margem), para que
-   as margens não se fundam entre barras vizinhas e a altura fique igual à da linha de texto da home. */
-.skeleton-linha {
-    display: block;
-    box-sizing: content-box;
-    width: 100%;
-    height: 12px;
-    margin: 0;
-    border: solid transparent;
-    border-width: 2px 0;
-    border-radius: 8px;
-    background: linear-gradient(90deg, var(--sk-claro) 25%, var(--sk-escuro) 37%, var(--sk-claro) 63%);
-    background-clip: padding-box;
-    background-size: 400% 100%;
-    animation: skeleton-brilho 1.2s ease infinite;
-}
-
-/* Primeiro card numérico (escuro) e card interativo (verde) ficam neutros no skeleton, como os demais.
-   No card interativo a borda cai de 3px para 1px, então o padding sobe 2px para manter a mesma altura. */
-.skeleton-pagina .card-views-home:first-child,
-.skeleton-pagina .card-interativo {
-    background-color: #FFFFFF;
-    border: 1px solid var(--cor-fundo-ativo);
-}
-.skeleton-pagina .card-interativo {
-    padding: 30px 32px;
-}
-
-/* Tamanhos: cada barra (altura + respiro) ocupa a mesma altura da linha de texto que representa na home */
-.skeleton-h1          { width: 28%; height: 32px; border-width: 4px 0; }   /* "Bonjour, nome!" (linha de 40px) */
-.skeleton-texto       { height: 15px; }                                    /* texto do card interativo (16px, linha de 19px) */
-.skeleton-linha-curta { width: 60%; }
-.skeleton-rotulo      { width: 85%; }                                      /* rótulo do card numérico (14px, linha de 16px) */
-.skeleton-rotulo-curto { width: 55%; }
-.skeleton-numero      { width: 40%; height: 32px; border-width: 6px 0; }  /* número em destaque (44px) */
-.skeleton-subtitulo   { width: 22%; height: 20.4px; border-width: 3px 0 0; } /* título da seção (20px, linha de 23,4px) */
-.skeleton-celula      { width: 80%; height: 12px; border-width: 3px 0 4px; }  /* célula da tabela (linha de 19px) */
-.skeleton-celula-cab  { width: 60%; height: 10px; border-width: 2px 0 3px; }  /* cabeçalho da tabela (linha de 15px) */
-
-/* Tabelas do skeleton: colunas com larguras fixas, como a proporção da tabela da home */
-.skeleton-pagina .tabela-tarefas {
-    table-layout: fixed;
-}
-.skeleton-col-id     { width: 6%; }
-.skeleton-col-titulo { width: 28%; }
-
-/* Telas largas: o texto da home ocupa menos linhas, então as barras extras somem */
-@media (min-width: 1700px) {
-    .skeleton-pagina .skeleton-extra { display: none; }
-}
-
-@keyframes skeleton-brilho {
-    from { background-position: 100% 50%; }
-    to   { background-position: 0 50%; }
-}
-
-@keyframes skeleton-saida {
-    to { opacity: 0; visibility: hidden; }
-}
-
-/* Quem pede menos movimento no sistema vê as barras paradas */
-@media (prefers-reduced-motion: reduce) {
-    .skeleton-linha { animation: none; }
-}
-
-
-/*================== definições (settings) ==================*/
-
-/* Esconde elemento (alternado via classList no JS) */
-.oculto {
-    display: none;
-}
-
-/* Zera a opacidade por um instante para reiniciar a transição dos textos
-   do menu lateral (alternado via JS) */
-.opacidade-zero {
-    opacity: 0 !important;
-}
-
-/* Espaçamento inferior dos campos */
-.campo-form          { margin-bottom: 20px; }
-.campo-form-medio    { margin-bottom: 15px; }
-.campo-form-compacto { margin-bottom: 10px; }
-
-/* Campos da tela de definições: borda preta e padding menor que o padrão global */
-.input-config {
-    padding: 8px;
-    border: 1px solid black;
-}
-.input-config-200 { width: 200px; }
-.input-config-300 { width: 300px; }
-
-/* Linha de toggle (texto + botão chave) */
-.label-toggle {
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-}
-.label-toggle-texto {
-    margin-right: 10px;
-}
-
-/* Impede seleção de texto dos labels, somente na tela de definições */
-.card-definicoes label {
-    user-select: none;
-}
-
-/* Link de ação destrutiva */
-.link-perigo {
-    color: red;
-    text-decoration: none;
-    font-weight: bold;
-}
-
-/* Botão chave (toggle) */
-.switch {
-    position: relative;
-    display: inline-block;
-    width: 50px;
-    height: 24px;
-    background-color: #ccc;
-    border-radius: 12px;
-    transition: background-color 0.3s;
-}
-.switch::before {
-    content: "";
-    position: absolute;
-    left: 2px;
-    top: 2px;
-    width: 20px;
-    height: 20px;
-    background-color: white;
-    border-radius: 50%;
-    transition: transform 0.3s;
-}
-input[type="checkbox"]:checked + .switch {
-    background-color: var(--cor-primaria);
-}
-input[type="checkbox"]:checked + .switch::before {
-    transform: translateX(26px);
-}
-
-
-/*================== autenticação (cadastro, login, recuperação de senha) ==================*/
-
-/* Botão voltar no canto superior esquerdo: o container posiciona, o link herda a regra global de botão */
-.btn-voltar-topo {
-    position: absolute;
-    top: 20px;
-    left: 20px;
-}
-
-/* Body da tela de cadastro: centraliza o card na vertical e na horizontal */
-.body-cadastro {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    margin: 0;
-}
-
-/* Texto de apoio abaixo do título do card de login/cadastro */
-.card-login-subtitulo {
-    font-size: 16px;
-}
-
-/* Mensagens de erro: base + variações de espaçamento */
-.msg-erro {
-    color: red;
-    font-weight: bold;
-}
-.msg-erro-form  { margin-bottom: 15px; } /* erro geral do formulário */
-.msg-erro-campo { margin-top: 5px; }     /* erro junto a um campo (ex.: checkbox) */
-
-/* Campos dos formulários de autenticação */
-.campo-auth {
-    margin-bottom: 10px;
-    text-align: left;
-}
-.input-auth {
-    width: 100%;
-    padding: 6px;
-}
-
-/* Botão de envio dos formulários de autenticação */
-.btn-auth {
-    padding: 8px 16px;
-    cursor: pointer;
-    font-size: 16px;
-    margin-top: 10px;
-}
-
-
-/*================== mensagens ==================*/
-
-/* Mensagem de sucesso (par do .msg-erro) */
-.msg-sucesso {
-    color: green;
-    font-weight: bold;
-}
-.msg-sucesso-form {
-    margin-bottom: 20px;
-}
-
-
-/*================== posicionamento em cards ==================*/
-
-/* Card que serve de referência para elementos posicionados dentro dele */
-.card-relativo {
-    position: relative;
-}
-
-/* Botão fixado no canto superior direito do card (usado junto com .btn) */
-.btn-canto {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    text-decoration: none; /* é um <a>, não um <button> */
-    font-weight: bold;     /* igual ao <button> padrão do site */
-}
-
-/* Formulários de modal (nova/editar tarefa) */
-.modal-form {
-    margin-top: 20px;
-}
-.modal-form textarea {
-    height: 120px;
-    resize: none;
-    overflow-y: auto;
-}
-
-
-/* Container que centraliza o card na tela (recuperação de senha) */
-.container-auth {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    flex-direction: column;
-}
-
-/* Mensagem de erro no topo da página, centralizada (usar junto com .msg-erro) */
-.msg-erro-topo {
-    max-width: 400px;
-    margin: 0 auto 20px auto;
-    padding: 10px;
-    text-align: center;
-}
-
-/* Botão que ocupa toda a largura do card */
-.btn-largura-total {
-    width: 100%;
-}
-
-/*================== login ==================*/
-
-/* Texto centralizado (ex.: chamada abaixo da logo no card de login) */
-.texto-centralizado {
-    text-align: center;
-}
-
-/* Formulário dos cards de autenticação: afasta do texto acima */
-.form-auth {
-    margin-top: 20px;
-}
-
-/* Botão ou link estilizado como botão que precisa de afastamento do texto acima
-   (usar junto com .btn-padrao). Ex.: "Ir para o login" na tela de senha redefinida */
-.btn-afastado {
-    margin-top: 20px;
-}
-
-/* Bloco de links no rodapé do card de login (esqueci a senha / cadastro) */
-.card-login-links {
-    margin-top: 20px;
-    text-align: center;
-}
-
-/*================== layout de seções (menu lateral + cards): estatísticas e definições ==================*/
+/* ==========================================================================
+   07. Layout: Seções com Menu Interno (Estatísticas / Definições)
+   ========================================================================== */
 
 /* Rolagem suave ao clicar nos links do menu de seções (só nas páginas que têm esse layout) */
 html:has(.layout-secoes) {
@@ -1349,13 +530,9 @@ html:has(.layout-secoes) {
     scroll-margin-top: 20px;
 }
 
-
-/*================== TESTE: layout em duas caixas ==================
-   Uma caixa com a cor de fundo (cinza claro) fixa dentro de uma caixa com a cor do card (branca).
-   A parte branca superior e inferior permanecem fixas, apenas o conteúdo da caixa cinza rola,
-   mantendo o scroll padrão no canto direito da janela.
-   Só vale em páginas que têm o menu lateral (a página de login não é afetada).
-   Para desfazer o teste, basta apagar este bloco inteiro (até o fim do arquivo). */
+/* ==========================================================================
+   08. Layout: Duas Caixas (Configurações)
+   ========================================================================== */
 
 html:has(.menu-lateral-slide ~ .main-content) {
     scroll-behavior: smooth;
@@ -1480,13 +657,703 @@ body:has(.menu-lateral-slide ~ .main-content) .footer p {
     margin-bottom: 0;
 }
 
+/* ==========================================================================
+   09. Componentes: Cards
+   ========================================================================== */
 
-/*================== gestão de tarefas ==================*/
-
-/* Mensagem de sucesso no topo da página, alinhada às margens dos cards (usar junto com .msg-sucesso) */
-.msg-sucesso-topo {
-    margin: 10px var(--margem-dir, 220px) 10px var(--margem-esq, 250px);
+/*Estrutura padrão do tipo card*/
+.card {
+    background-color: #FFFFFF;
+    border-radius: 20px;
+    border: 1px solid var(--cor-fundo-ativo);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+    margin-left: var(--margem-esq, 250px);
+    margin-bottom: 20px;
+    margin-right: var(--margem-dir, 220px);
+    padding: 28px 30px;
 }
+/* Estrutura card login */
+.card-login {
+    background-color: #FFFFFF;
+    border-radius: 20px;
+    border: 1px solid var(--cor-fundo-ativo);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+    padding: 40px 60px;
+    margin: 60px auto;
+    max-width: 400px;
+}
+
+/* Fundo exclusivo da tela de login */
+.login-bg-stripe {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 35%;
+    height: 100%;
+    background-color: var(--cor-primaria);
+    z-index: 0;
+}
+
+/* Container que posiciona o card de login na tela */
+.login-wrapper {
+    position: fixed;
+    top: 50%;
+    left: 35%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+}
+
+.logo-login {
+    display: block;
+    margin: 0 auto 2px auto;
+    height: 200px;
+}
+
+/* Estrutura card headers */
+.card-headers {
+    background-color: #FFFFFF;
+    border-radius: 20px;
+    border: 1px solid var(--cor-fundo-ativo);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+    margin-top: 20px;
+    margin-left: var(--margem-esq, 250px);
+    margin-right: var(--margem-dir, 220px);
+    margin-bottom: 20px;
+    padding: 24px 30px;
+    box-sizing: border-box;
+}
+/* Estrutura para o contêiner dos cards de views numericas da home */
+.card-views-home-father {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  margin-left: var(--margem-esq, 250px);
+  margin-right: var(--margem-dir, 220px);
+  
+}
+
+/* Cards de views numéricas da home */
+.card-views-home {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+    background-color: #FFFFFF;
+    border-radius: 20px;
+    border: 1px solid var(--cor-fundo-ativo);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+    margin-bottom: 20px;
+    padding: 24px;
+    box-sizing: border-box;
+    width: auto;
+    height: auto;
+    min-height: 120px;
+}
+
+/* Rótulo do card numérico */
+.card-views-home span {
+    display: block;
+    font-size: 14px;
+    color: #6b7280;
+}
+
+/* Número em destaque */
+.card-views-home p {
+    margin: 12px 0 0 0;
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1;
+    color: #111111;
+}
+
+
+/* Primeiro card em destaque, escuro */
+.card-views-home:first-child {
+    background-color: var(--cor-primaria);
+}
+.card-views-home:first-child span {
+    color: #ffffff;
+}
+.card-views-home:first-child p {
+    color: #ffffff;
+}
+
+/* Título e texto explicativo do card header */
+.card-headers h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--cor-primaria);
+}
+
+.card-headers p {
+    margin: 8px 0 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--cor-primaria-suave);
+}
+
+/* Linha divisória dentro dos cards */
+.card hr {
+    border: 0;
+    border-top: 1px solid #eeeeee;
+    margin: 16px 0 0 0;
+}
+
+.titulo-secao {
+    font-size: 20px;
+    font-weight: 500;
+       /* mantém largura e posicionamento originais */
+}
+
+.card-interativo {
+    margin: 20px var(--margem-dir, 220px) 20px var(--margem-esq, 250px);
+    box-sizing: border-box;
+    background-color: #ceffdb;
+    border-radius: 20px;
+    border: 3px solid #00d6529d;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+    padding: 28px 30px;
+    font-size: 16px;
+    font-weight: 400;
+    color: #555555;
+}
+
+/* Card que serve de referência para elementos posicionados dentro dele */
+.card-relativo {
+    position: relative;
+}
+
+/* Formulários de modal (nova/editar tarefa) */
+.modal-form {
+    margin-top: 20px;
+}
+.modal-form textarea {
+    height: 120px;
+    resize: none;
+    overflow-y: auto;
+}
+
+
+/* Container que centraliza o card na tela (recuperação de senha) */
+.container-auth {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    flex-direction: column;
+}
+
+/* Mensagem de erro no topo da página, centralizada (usar junto com .msg-erro) */
+.msg-erro-topo {
+    max-width: 400px;
+    margin: 0 auto 20px auto;
+    padding: 10px;
+    text-align: center;
+}
+
+/* Botão que ocupa toda a largura do card */
+.btn-largura-total {
+    width: 100%;
+}
+
+/* ==========================================================================
+   10. Componentes: Formulários
+   ========================================================================== */
+
+/* Estilo campos de formulário */
+input, textarea, select {
+    background-color: #FFFFFF;
+    border-radius: 8px;
+    border: 1px solid rgb(165, 165, 165);
+   
+    padding: 12px;
+    margin-bottom: 16px;
+    width: 100%;
+    max-width: 400px;
+    box-sizing: border-box;
+}
+
+/* Foco dos campos: borda e anel na cor da paleta */
+input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--cor-primaria);
+    box-shadow: 0 0 0 3px var(--cor-foco);
+}
+
+/* Checkbox e radio na cor da paleta */
+input[type="checkbox"], input[type="radio"] {
+    accent-color: var(--cor-primaria);
+}
+
+/* Links sem classe própria */
+a {
+    color: var(--cor-primaria);
+}
+
+/* ==========================================================================
+   11. Componentes: Botões
+   ========================================================================== */
+
+/* Estilo visual botões (e links estilizados como botão: .btn-padrao / .btn-voltar) */
+button,
+.btn-padrao,
+.btn-voltar {
+    display: inline-block;
+    border-radius: 6px;
+    padding: 10px 16px;
+    background-color: var(--cor-primaria);
+    color: white;
+    border: none;
+    font-weight: bold;
+    font-size: 13.3333px;
+    font-family: Arial, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Estados do botão padrão (e dos links com o mesmo visual) */
+button:hover:not(:disabled),
+.btn-padrao:hover,
+.btn-voltar:hover {
+    background-color: var(--cor-primaria-hover);
+}
+button:active:not(:disabled),
+.btn-padrao:active,
+.btn-voltar:active {
+    background-color: var(--cor-primaria-active);
+}
+button:focus-visible,
+.btn-padrao:focus-visible,
+.btn-voltar:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--cor-foco);
+}
+button:disabled {
+    background-color: var(--cor-desabilitado);
+    color: var(--cor-texto-desabilitado);
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+/* Botão outlined (secundário): fundo transparente, borda e texto na cor primária */
+.btn-outline {
+    background-color: transparent;
+    color: var(--cor-primaria);
+    border: 1px solid var(--cor-primaria);
+    box-shadow: none;
+}
+.btn-outline:hover:not(:disabled) {
+    background-color: var(--cor-fundo-suave);
+}
+.btn-outline:active:not(:disabled) {
+    background-color: var(--cor-fundo-ativo);
+}
+.btn-outline:disabled {
+    background-color: transparent;
+    color: var(--cor-desabilitado);
+    border-color: var(--cor-desabilitado);
+}
+
+/* ==========================================================================
+   12. Componentes: Tabelas
+   ========================================================================== */
+
+/* Tabela de tarefas */
+.tabela-tarefas {
+  border-collapse: collapse;
+  width: 100%;
+  
+}
+
+/* Table headers */
+.tabela-tarefas th {
+  background-color: transparent;
+  color: #8a8f98;
+  font-size: 13px;
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eeeeee;
+  font-weight: 500;
+}
+
+/* Table cells */
+.tabela-tarefas td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #f1f2f4;
+  color: #222222;
+}
+/* Table rows on hover */
+.tabela-tarefas tr:hover {
+  background-color: #f7f7fb;
+}
+/* Linhas (rows) ímpares da tabela */
+.tabela-tarefas tbody tr:nth-child(odd) {
+  background-color: transparent;
+}
+/* Linhas (rows) pares da tabela */
+.tabela-tarefas tbody tr:nth-child(even) {
+  background-color: transparent;
+}
+/* Com o zebrado removido, o hover precisa vencer os fundos transparentes das linhas */
+.tabela-tarefas tbody tr:hover {
+  background-color: #f7f7fb;
+}
+/* Recurso visual para tabela vazia */
+.sem-tarefas {
+  text-align: center;
+  font-style: italic;
+  color: #777;
+}
+
+.sem-tarefas-info{
+  margin: 0 0 20px 0;
+  background-color: #f7f7f9;
+  padding: 14px 16px;
+  text-align: left;
+  border: none;
+  border-radius: 12px;
+  font-weight: 400;
+  color: #777777;
+  box-shadow: none;
+}
+
+/* Status */
+.status {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+  color: #fff;
+}
+
+.status-concluída { background-color: #5cb85c; }
+.status-atrasada { background-color: #f04e4e; }
+.status-pendente { background-color: #d69200; }
+.status-andamento { background-color: #5f4fec; }
+
+/* Prioridade */
+.tag {
+  display: inline-block;
+  padding: 3px 6px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #fff;
+  height: 20px;
+  width: 60px;
+  text-align: center;
+}
+
+.prioridade-alta { background-color: var(--cor-primaria); }
+.prioridade-alta::after { content: "🟩"; }
+.prioridade-média { background-color: var(--cor-primaria-suave); }
+.prioridade-média::after { content: "🟨"; }
+.prioridade-baixa { background-color: var(--cor-primaria-clara); }
+.prioridade-baixa::after { content: "🟥"; }
+
+/* Botões de ação dentro da tabela */
+.acoes {
+  text-align: center;
+}
+
+.btn {
+  border: none;
+  cursor: pointer;
+  margin: 0 2px;
+  font-size: 16px;
+  padding: 5px 5px;
+  border-radius: 8px;
+}
+
+.btn.ver { background-color: var(--cor-fundo-ativo); color: var(--cor-primaria); }
+.btn.editar { background-color: var(--cor-primaria); color: #fff; }
+.btn.apagar { background-color: var(--cor-perigo); color: #fff; }
+.btn.ver:hover { background-color: var(--cor-fundo-ativo-hover); }
+.btn.editar:hover { background-color: var(--cor-primaria-hover); }
+.btn.apagar:hover { background-color: var(--cor-perigo-hover); }
+.btn.ver:active { background-color: var(--cor-primaria-clara); }
+.btn.editar:active { background-color: var(--cor-primaria-active); }
+.btn.apagar:active { background-color: var(--cor-perigo-active); }
+
+/* ==========================================================================
+   13. Componentes: Modais
+   ========================================================================== */
+
+/* Overlay do modal: Fundo escuro */
+ #overlay {
+    position: fixed; 
+    width: 100vw; height: 100vh; 
+    top: 0; left: 0;
+    background: rgba(0,0,0,0.5); 
+    display: none; 
+    justify-content: center; 
+    align-items: center;
+    z-index: 100;
+ }
+ /* Overlay aberto (classe alternada pelo script.js ao abrir/fechar os modais) */
+ #overlay.aberto {
+    display: flex;
+ }
+
+ /* Conteúdo do modal */
+#modalContent {
+    font-size: 14px;
+    background: #fff; 
+    padding: 20px; 
+    border-radius: 20px; 
+    top: 5%; left: 40%; 
+    max-width: 400px; 
+    position: fixed; 
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    z-index: 101;
+}
+
+  /* X de fechar no canto superior direito do modal
+     (é um <span> clicável, inserido pelo script.js em cada modal) */
+  #modalContent .modal-fechar {
+      cursor: pointer;          /* mostra a "mãozinha" ao passar o mouse */
+      position: absolute;       /* posicionado em relação ao #modalContent */
+      top: 10px;
+      right: 15px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #000;
+  }
+
+  /* Estilo único para o conteúdo (formulário) de todos os modais */
+  .modal-form label {
+      font-weight: bold;
+  }
+
+  /* Campos dos modais: a aparência (borda, raio, padding, fundo) vem da regra global
+     de input/textarea/select; aqui fica só o que é próprio do modal (largura e espaçamento) */
+  .modal-form input,
+  .modal-form textarea,
+  .modal-form select {
+      width: 100%;
+      margin-bottom: 20px;
+      box-sizing: border-box;
+  }
+
+  .modal-form .acoes-modal {
+      text-align: right;
+      margin-top: 20px;
+  }
+
+  /* Espaço entre os botões de ação dos modais */
+  .modal-form .acoes-modal button {
+      margin-left: 10px;
+  }
+
+  /* Botão de ação destrutiva (mesmo vermelho do botão Apagar da tabela) */
+  .btn-perigo {
+      background-color: var(--cor-perigo);
+  }
+  .btn-perigo:hover:not(:disabled) {
+      background-color: var(--cor-perigo-hover);
+  }
+  .btn-perigo:active:not(:disabled) {
+      background-color: var(--cor-perigo-active);
+  }
+
+
+  .radiobox-modais {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;"
+  }
+
+/* ==========================================================================
+   14. Componentes: Mensagens & Alertas
+   ========================================================================== */
+
+/* Mensagem de sucesso (par do .msg-erro) */
+.msg-sucesso {
+    color: green;
+    font-weight: bold;
+}
+.msg-sucesso-form {
+    margin-bottom: 20px;
+}
+
+/* ==========================================================================
+   15. Componentes: Skeleton Loading
+   ========================================================================== */
+
+/* Cobre exatamente a caixa cinza do conteúdo (mesma geometria do .main-content) */
+.skeleton-pagina {
+    /* mesmas margens laterais que os cards recebem dentro do .main-content */
+    --margem-esq: 50px;
+    --margem-dir: 50px;
+    /* cores do brilho das barras (os cards escuros/verdes redefinem abaixo) */
+    --sk-claro: var(--cor-fundo-suave);
+    --sk-escuro: var(--cor-fundo-ativo);
+
+    position: fixed;
+    top: 80px;
+    left: 250px;
+    right: 20px;
+    bottom: 40px;
+    box-sizing: border-box;
+    padding-top: 20px;
+    overflow: hidden;
+    background-color: #f3f4f6;
+    border-radius: 20px;
+    z-index: 1;                 /* acima do conteúdo, abaixo da borda da moldura e do menu */
+    pointer-events: none;
+    transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: skeleton-saida 0.5s ease 2.5s forwards;
+}
+
+.menu-lateral-slide.retraido ~ .skeleton-pagina {
+    left: 104px;
+}
+
+/* Barras com brilho que corre da esquerda para a direita.
+   O "respiro" acima e abaixo de cada barra é uma borda transparente (e não margem), para que
+   as margens não se fundam entre barras vizinhas e a altura fique igual à da linha de texto da home. */
+.skeleton-linha {
+    display: block;
+    box-sizing: content-box;
+    width: 100%;
+    height: 12px;
+    margin: 0;
+    border: solid transparent;
+    border-width: 2px 0;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--sk-claro) 25%, var(--sk-escuro) 37%, var(--sk-claro) 63%);
+    background-clip: padding-box;
+    background-size: 400% 100%;
+    animation: skeleton-brilho 1.2s ease infinite;
+}
+
+/* Primeiro card numérico (escuro) e card interativo (verde) ficam neutros no skeleton, como os demais.
+   No card interativo a borda cai de 3px para 1px, então o padding sobe 2px para manter a mesma altura. */
+.skeleton-pagina .card-views-home:first-child,
+.skeleton-pagina .card-interativo {
+    background-color: #FFFFFF;
+    border: 1px solid var(--cor-fundo-ativo);
+}
+.skeleton-pagina .card-interativo {
+    padding: 30px 32px;
+}
+
+/* Tamanhos: cada barra (altura + respiro) ocupa a mesma altura da linha de texto que representa na home */
+.skeleton-h1          { width: 28%; height: 32px; border-width: 4px 0; }   /* "Bonjour, nome!" (linha de 40px) */
+.skeleton-texto       { height: 15px; }                                    /* texto do card interativo (16px, linha de 19px) */
+.skeleton-linha-curta { width: 60%; }
+.skeleton-rotulo      { width: 85%; }                                      /* rótulo do card numérico (14px, linha de 16px) */
+.skeleton-rotulo-curto { width: 55%; }
+.skeleton-numero      { width: 40%; height: 32px; border-width: 6px 0; }  /* número em destaque (44px) */
+.skeleton-subtitulo   { width: 22%; height: 20.4px; border-width: 3px 0 0; } /* título da seção (20px, linha de 23,4px) */
+.skeleton-celula      { width: 80%; height: 12px; border-width: 3px 0 4px; }  /* célula da tabela (linha de 19px) */
+.skeleton-celula-cab  { width: 60%; height: 10px; border-width: 2px 0 3px; }  /* cabeçalho da tabela (linha de 15px) */
+
+/* Tabelas do skeleton: colunas com larguras fixas, como a proporção da tabela da home */
+.skeleton-pagina .tabela-tarefas {
+    table-layout: fixed;
+}
+.skeleton-col-id     { width: 6%; }
+.skeleton-col-titulo { width: 28%; }
+
+/* Telas largas: o texto da home ocupa menos linhas, então as barras extras somem */
+@media (min-width: 1700px) {
+    .skeleton-pagina .skeleton-extra { display: none; }
+}
+
+@keyframes skeleton-brilho {
+    from { background-position: 100% 50%; }
+    to   { background-position: 0 50%; }
+}
+
+@keyframes skeleton-saida {
+    to { opacity: 0; visibility: hidden; }
+}
+
+/* Quem pede menos movimento no sistema vê as barras paradas */
+@media (prefers-reduced-motion: reduce) {
+    .skeleton-linha { animation: none; }
+}
+
+/* ==========================================================================
+   16. Páginas: Autenticação & Login
+   ========================================================================== */
+
+/* Botão voltar no canto superior esquerdo: o container posiciona, o link herda a regra global de botão */
+.btn-voltar-topo {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+}
+
+/* Body da tela de cadastro: centraliza o card na vertical e na horizontal */
+.body-cadastro {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+/* Texto de apoio abaixo do título do card de login/cadastro */
+.card-login-subtitulo {
+    font-size: 16px;
+}
+
+/* Mensagens de erro: base + variações de espaçamento */
+.msg-erro {
+    color: red;
+    font-weight: bold;
+}
+.msg-erro-form  { margin-bottom: 15px; } /* erro geral do formulário */
+.msg-erro-campo { margin-top: 5px; }     /* erro junto a um campo (ex.: checkbox) */
+
+/* Campos dos formulários de autenticação */
+.campo-auth {
+    margin-bottom: 10px;
+    text-align: left;
+}
+.input-auth {
+    width: 100%;
+    padding: 6px;
+}
+
+/* Botão de envio dos formulários de autenticação */
+.btn-auth {
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 10px;
+}
+
+/* Texto centralizado (ex.: chamada abaixo da logo no card de login) */
+.texto-centralizado {
+    text-align: center;
+}
+
+/* Formulário dos cards de autenticação: afasta do texto acima */
+.form-auth {
+    margin-top: 20px;
+}
+
+/* Botão ou link estilizado como botão que precisa de afastamento do texto acima
+   (usar junto com .btn-padrao). Ex.: "Ir para o login" na tela de senha redefinida */
+.btn-afastado {
+    margin-top: 20px;
+}
+
+/* Bloco de links no rodapé do card de login (esqueci a senha / cadastro) */
+.card-login-links {
+    margin-top: 20px;
+    text-align: center;
+}
+
+/* ==========================================================================
+   17. Páginas: Gestão de Tarefas
+   ========================================================================== */
 
 /* Cabeçalho de coluna centralizado (coluna Ações, acima dos botões) */
 .tabela-tarefas th.th-centro {
@@ -1639,4 +1506,82 @@ a.paginacao-item:focus-visible {
     border-color: var(--cor-fundo-ativo);
     color: var(--cor-desabilitado);
     cursor: not-allowed;
+}
+
+/* ==========================================================================
+   18. Páginas: Definições
+   ========================================================================== */
+
+/* Esconde elemento (alternado via classList no JS) */
+.oculto {
+    display: none;
+}
+
+/* Zera a opacidade por um instante para reiniciar a transição dos textos
+   do menu lateral (alternado via JS) */
+.opacidade-zero {
+    opacity: 0 !important;
+}
+
+/* Espaçamento inferior dos campos */
+.campo-form          { margin-bottom: 20px; }
+.campo-form-medio    { margin-bottom: 15px; }
+.campo-form-compacto { margin-bottom: 10px; }
+
+/* Campos da tela de definições: borda preta e padding menor que o padrão global */
+.input-config {
+    padding: 8px;
+    border: 1px solid black;
+}
+.input-config-200 { width: 200px; }
+.input-config-300 { width: 300px; }
+
+/* Linha de toggle (texto + botão chave) */
+.label-toggle {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+.label-toggle-texto {
+    margin-right: 10px;
+}
+
+/* Impede seleção de texto dos labels, somente na tela de definições */
+.card-definicoes label {
+    user-select: none;
+}
+
+/* Link de ação destrutiva */
+.link-perigo {
+    color: red;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* Botão chave (toggle) */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+    background-color: #ccc;
+    border-radius: 12px;
+    transition: background-color 0.3s;
+}
+.switch::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 20px;
+    height: 20px;
+    background-color: white;
+    border-radius: 50%;
+    transition: transform 0.3s;
+}
+input[type="checkbox"]:checked + .switch {
+    background-color: var(--cor-primaria);
+}
+input[type="checkbox"]:checked + .switch::before {
+    transform: translateX(26px);
 }
