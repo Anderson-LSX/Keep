@@ -25,6 +25,12 @@ const BOTAO_FECHAR_MODAL = '<span onclick="fecharModal()" class="modal-fechar">X
  * (data-recarregar), recarrega a página para atualizar os dados.
  */
 function fecharModal() {
+  if (aplicandoTema) return; // não fecha enquanto o tema está sendo aplicado
+
+  // Se a troca de tema não foi confirmada, o dropdown volta ao tema atual
+  const selectTema = document.getElementById('tema');
+  if (selectTema) selectTema.value = selectTema.dataset.temaAtual;
+
   document.getElementById('overlay').classList.remove('aberto');
   if (document.querySelector('#modalContent [data-recarregar]')) {
     location.reload();
@@ -165,6 +171,73 @@ function confirmarApagarConta() {
 }
 
 /* ==========================================================================
+   Modal de Troca de Tema
+   ========================================================================== */
+
+let aplicandoTema = false;
+
+/** Abre o modal que pergunta se o tema escolhido deve ser aplicado. */
+function abrirModalTema(tema) {
+  const overlay = document.getElementById('overlay');
+  overlay.classList.add('aberto');
+  const modal = document.getElementById('modalContent');
+  modal.innerHTML = '';
+
+  fetch('index.php?controller=definicoes&method=confirmarTema&tema=' + encodeURIComponent(tema), {
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  })
+    .then(response => response.text())
+    .then(html => { modal.innerHTML = html; })
+    .catch(() => { modal.innerHTML = BOTAO_FECHAR_MODAL + "<p class='msg-erro'>Erro ao carregar a confirmação.</p>"; });
+
+  overlay.onclick = function(e) { if (e.target === overlay) fecharModal(); };
+}
+
+/** Salva o tema, exibe um loading (mínimo de 1,5 s) e troca o href da folha de estilos. */
+function aplicarTema(tema) {
+  const modal = document.getElementById('modalContent');
+  aplicandoTema = true;
+  modal.innerHTML = "<div class='tema-carregando' role='status'><div class='spinner'></div><span>Aplicando tema...</span></div>";
+
+  const dados = new FormData();
+  dados.append('tema', tema);
+
+  const salvar = fetch('index.php?controller=definicoes&method=salvarTema', {
+    method: 'POST',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    body: dados
+  }).then(response => response.json());
+
+  const espera = new Promise(resolve => setTimeout(resolve, 1500)); // serviço simulado
+
+  Promise.all([salvar, espera])
+    .then(([resposta]) => {
+      if (!resposta.ok) throw new Error('Tema não salvo');
+
+      // Carrega o novo CSS antes de remover o antigo, para a página não piscar sem estilo
+      const atual = document.getElementById('folha-tema');
+      const nova = atual.cloneNode();
+      nova.href = 'public/css/' + resposta.arquivo;
+      nova.onload = () => {
+        atual.remove();
+        document.getElementById('tema').dataset.temaAtual = tema;
+        aplicandoTema = false;
+        fecharModal();
+      };
+      nova.onerror = () => { nova.remove(); falhaTema(); };
+      atual.after(nova);
+    })
+    .catch(falhaTema);
+}
+
+/** Libera o modal e informa o erro. */
+function falhaTema() {
+  aplicandoTema = false;
+  document.getElementById('modalContent').innerHTML =
+    BOTAO_FECHAR_MODAL + "<p class='msg-erro'>Não foi possível aplicar o tema.</p>";
+}
+
+/* ==========================================================================
    03. Menu Lateral & Navegação
    ========================================================================== */
 
@@ -229,6 +302,10 @@ document.addEventListener('click', function(e) {
   const acaoEl = e.target.closest('[data-acao]');
   if (acaoEl) {
     const acao = acaoEl.dataset.acao;
+    if (acao === 'aplicar-tema') {
+      aplicarTema(acaoEl.dataset.tema);
+      return;
+    }
     if (acao === 'toggle-menu') {
       toggleMenu();
       return;
@@ -399,6 +476,13 @@ document.addEventListener("DOMContentLoaded", function() {
     linkApagarConta.addEventListener('click', function(e) {
       e.preventDefault();
       abrirModalApagarConta();
+    });
+  }
+
+  const selectTema = document.getElementById('tema');
+  if (selectTema) {
+    selectTema.addEventListener('change', function() {
+      abrirModalTema(this.value);
     });
   }
 

@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap');
+
 /* ==========================================================================
    FOLHA DE ESTILOS PRINCIPAL — ORGANIZADOR MVC (2-DO-IT)
    Padrão de organização: ITCSS / SMACSS (Tokens -> Base -> Layout -> Componentes -> Páginas)
@@ -21,6 +23,7 @@
    16. Páginas: Autenticação & Login
    17. Páginas: Gestão de Tarefas
    18. Páginas: Definições
+   19. Componentes: Aplicação de Tema (loading)
    ========================================================================== */
 /* ==========================================================================
    01. Design Tokens (:root)
@@ -47,7 +50,6 @@
    02. Base & Reset
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap');
 /* Cor de fundo do site e fonte*/
 body {
     font-family: 'Roboto', sans-serif;
@@ -1163,7 +1165,7 @@ button:disabled {
   .radiobox-modais {
     display: flex;
     gap: 10px;
-    margin-bottom: 10px;"
+    margin-bottom: 10px;
   }
 
 /* ==========================================================================
@@ -1584,4 +1586,28 @@ input[type="checkbox"]:checked + .switch {
 }
 input[type="checkbox"]:checked + .switch::before {
     transform: translateX(26px);
+}
+
+/* ==========================================================================
+   19. Componentes: Aplicação de Tema (loading)
+   ========================================================================== */
+.tema-carregando {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 30px;
+}
+
+.spinner {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 4px solid var(--cor-fundo-ativo);
+    border-top-color: var(--cor-primaria);
+    animation: spinner-girar 0.8s linear infinite;
+}
+
+@keyframes spinner-girar {
+    to { transform: rotate(360deg); }
 }

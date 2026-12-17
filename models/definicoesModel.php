@@ -2,6 +2,24 @@
 
 class definicoesModel {
 
+    // Temas disponíveis: chave do dropdown => arquivo em public/css/
+    public const TEMAS = [
+        'default'    => 'style.css',
+        'meia-noite' => 'style2.css',
+        'navy-smoke' => 'style3.css',
+        'win-98'     => 'style4.css'
+    ];
+
+    // Nomes exibidos na tela (inclui os temas ainda sem CSS)
+    public const ROTULOS = [
+        'default'    => 'Default',
+        'indigo'     => 'Indigo',
+        'clear'      => 'Clear',
+        'meia-noite' => 'Meia-Noite',
+        'navy-smoke' => 'Navy Smoke',
+        'win-98'     => 'Win-98'
+    ];
+
     private $host = "127.0.0.1";
     private $usuario = "root";
     private $senha = "12345";
@@ -25,6 +43,42 @@ class definicoesModel {
                     SAUDACAO_PERSONALIZADA VARCHAR(100) NOT NULL DEFAULT 'Bonjour'
                 )";
         $conn->query($sql);
+
+        // Acrescenta a coluna TEMA em tabelas criadas antes desta funcionalidade
+        $coluna = $conn->query("SHOW COLUMNS FROM USUARIO_DEFINICOES LIKE 'TEMA'");
+        if ($coluna && $coluna->num_rows === 0) {
+            $conn->query("ALTER TABLE USUARIO_DEFINICOES ADD TEMA VARCHAR(20) NOT NULL DEFAULT 'default'");
+        }
+    }
+
+    public function getTema($usuId) {
+        $conn = $this->conectar();
+        $stmt = $conn->prepare("SELECT TEMA FROM USUARIO_DEFINICOES WHERE USU_ID = ?");
+        $stmt->bind_param("i", $usuId);
+        $stmt->execute();
+        $stmt->bind_result($tema);
+        $resultado = ($stmt->fetch() && isset(self::TEMAS[$tema])) ? $tema : 'default';
+        $stmt->close();
+        $conn->close();
+        return $resultado;
+    }
+
+    public function salvarTema($usuId, $tema) {
+        if (!isset(self::TEMAS[$tema])) {
+            return false;
+        }
+
+        $conn = $this->conectar();
+        $stmt = $conn->prepare(
+            "INSERT INTO USUARIO_DEFINICOES (USU_ID, TEMA)
+             VALUES (?, ?)
+             ON DUPLICATE KEY UPDATE TEMA = VALUES(TEMA)"
+        );
+        $stmt->bind_param("is", $usuId, $tema);
+        $ok = $stmt->execute();
+        $stmt->close();
+        $conn->close();
+        return $ok;
     }
 
     public function getSaudacaoConfig($usuId) {

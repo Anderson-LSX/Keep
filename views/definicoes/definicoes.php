@@ -38,12 +38,16 @@
             <!-- Tema -->
             <div class="campo-form">
                 <label for="tema"><strong>Tema:</strong></label><br>
-                <select id="tema" name="tema" class="input-config input-config-200">
-                    <option value="default">Default</option>
-                    <option value="indigo">Indigo</option>
-                    <option value="clear">Clear</option>
-                    <option value="meia-noite">Meia-Noite</option>
-                    <option value="win-98">Win-98</option>
+                <select id="tema" name="tema" class="input-config input-config-200" autocomplete="off"
+                        data-tema-atual="<?= htmlspecialchars($temaAtivo) ?>">
+                    <?php
+                    foreach ($rotulosTema as $valor => $rotulo):
+                        $disponivel = in_array($valor, $temasDisponiveis, true);
+                    ?>
+                        <option value="<?= $valor ?>"<?= $valor === $temaAtivo ? ' selected' : '' ?><?= $disponivel ? '' : ' disabled' ?>>
+                            <?= $rotulo ?><?= $disponivel ? '' : ' (em breve)' ?>
+                        </option>
+                    <?php endforeach; ?>
                 </select>
             </div>
 
