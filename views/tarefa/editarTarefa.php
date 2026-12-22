@@ -36,6 +36,15 @@
     <input type="datetime-local" id="datafim" name="datafim"
         value="<?= isset($dadosParaView['dataVencimento']) ? htmlspecialchars($dadosParaView['dataVencimento']) : '' ?>">
 
+    <label for="status">Status*</label><br>
+    <select id="status" name="status">
+        <?php foreach ($dadosParaView['statusOpcoes'] ?? [] as $opcao): ?>
+            <option value="<?= htmlspecialchars($opcao) ?>"<?= $opcao === ($dadosParaView['status'] ?? '') ? ' selected' : '' ?>>
+                <?= htmlspecialchars(ucfirst(strtolower(strtr($opcao, ['Í' => 'í'])))) ?>
+            </option>
+        <?php endforeach; ?>
+    </select><br>
+
     <label for="descricao">Descrição</label><br>
     <textarea id="descricao" name="descricao"
         maxlength="280"><?= htmlspecialchars($dadosParaView['descricao'] ?? '') ?></textarea>

@@ -143,6 +143,11 @@ class tarefaModel {
 
 public function atualizarTarefa(array $dados): array {
     try {
+        // Concluída: grava a data de realização (mantém a primeira, se já existir).
+        // Qualquer outro status: limpa a data, pois a tarefa não está mais realizada.
+        $concluida = $dados['status'] === 'CONCLUÍDA';
+        $dataRealizacao = $concluida ? 'COALESCE(TASK_DATAREALIZACAO, :agora)' : 'NULL';
+
         // Prepara o SQL para atualizar os campos da tarefa
         $sql = "
             UPDATE TAREFAS
@@ -151,29 +156,36 @@ public function atualizarTarefa(array $dados): array {
                 TASK_TIPOTAREFA = :tipotarefa,
                 TASK_PRIORIDADE = :prioridade,
                 TASK_DATAFIM    = :datafim,
-                TASK_DESCRICAO  = :descricao
+                TASK_DESCRICAO  = :descricao,
+                TASK_STATUS     = :status,
+                TASK_DATAREALIZACAO = $dataRealizacao
             WHERE TASK_ID = :task_id AND USU_ID = :usu_id
         ";
 
         $stmt = $this->pdo->prepare($sql);
 
         // Executa a atualização com os dados fornecidos
-        $stmt->execute([
+        $parametros = [
             ':titulo'     => $dados['titulo'],
             ':tipotarefa' => $dados['tipotarefa'],
             ':prioridade' => $dados['prioridade'],
             ':datafim'    => $dados['datafim'],
             ':descricao'  => $dados['descricao'],
+            ':status'     => $dados['status'],
             ':task_id'    => $dados['task_id'],
             ':usu_id'     => $dados['usu_id']
-        ]);
+        ];
 
-        // Verifica se alguma linha foi afetada
-        if ($stmt->rowCount() > 0) {
-            return ['sucesso' => true];
-        } else {
-            return ['sucesso' => false, 'erro' => 'Nenhuma alteração feita ou tarefa não encontrada.'];
+        // :agora só existe no SQL quando a tarefa é concluída (horário de São Paulo)
+        if ($concluida) {
+            $parametros[':agora'] = (new DateTime('now', new DateTimeZone('America/Sao_Paulo')))->format('Y-m-d H:i:s');
         }
+
+        $stmt->execute($parametros);
+
+        // Zero linhas alteradas não é erro (salvar sem mudar nada).
+        // A existência e o dono da tarefa já foram conferidos no controller.
+        return ['sucesso' => true];
 
     } catch (PDOException $e) {
         return ['sucesso' => false, 'erro' => 'Erro ao atualizar tarefa: ' . $e->getMessage()];

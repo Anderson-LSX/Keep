@@ -36,10 +36,10 @@
         <p><?= $dadosParaView['tarefasAltaPrioridade'] ?? 0 ?></p>
     </div>
 
-    <!-- Card: Tarefas Pendentes -->
+    <!-- Card: Tarefas Canceladas -->
     <div class="card-views-home">
-        <span>Tarefas Pendentes</span>
-        <p><?= $dadosParaView['tarefasPendentes'] ?? 0 ?></p>
+        <span>Tarefas canceladas</span>
+        <p><?= $dadosParaView['tarefasCanceladas'] ?? 0 ?></p>
     </div>
 
     <!-- Card: Tarefas Atrasadas -->

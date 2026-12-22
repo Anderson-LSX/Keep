@@ -164,10 +164,35 @@ function verificarConfirmacaoApagarConta() {
   document.getElementById('btnConfirmarApagarConta').disabled = !palavraApagarContaConfere();
 }
 
-/** Redireciona para a rota de confirmação de exclusão de conta. */
+/** Envia a exclusão por POST; volta ao login se der certo ou mostra o erro no modal. */
 function confirmarApagarConta() {
   if (!palavraApagarContaConfere()) return;
-  window.location.href = 'index.php?controller=usuario&method=apagarContaConfirmada';
+
+  const botao = document.getElementById('btnConfirmarApagarConta');
+  const msg = document.getElementById('msgApagarConta');
+  botao.disabled = true; // evita envio duplicado
+  msg.classList.add('oculto');
+
+  const dados = new FormData();
+  dados.append('palavra', document.getElementById('confirmaApagarConta').value.trim());
+
+  fetch('index.php?controller=usuario&method=apagarContaConfirmada', {
+    method: 'POST',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    body: dados
+  })
+    .then(response => response.json())
+    .then(resposta => {
+      if (!resposta.ok) throw new Error(resposta.mensagem);
+      window.location.replace('index.php?controller=auth&method=login');
+    })
+    .catch(erro => {
+      msg.textContent = erro instanceof SyntaxError || erro instanceof TypeError
+        ? 'Não foi possível apagar a conta. Recarregue a página e tente novamente.'
+        : erro.message;
+      msg.classList.remove('oculto');
+      botao.disabled = false;
+    });
 }
 
 /* ==========================================================================
@@ -480,6 +505,48 @@ document.addEventListener("DOMContentLoaded", function() {
       e.preventDefault();
       abrirModalApagarConta();
     });
+  }
+
+  const btnSalvarSenha = document.getElementById('btnSalvarSenha');
+  if (btnSalvarSenha) {
+    const ids = ['senhaAtual', 'novaSenha', 'confirmarSenha'];
+    const campos = ids.map(id => document.getElementById(id));
+    const msgSenha = document.getElementById('msgSenha');
+
+    function mostrarMsgSenha(texto, sucesso) {
+      msgSenha.textContent = texto;
+      msgSenha.className = sucesso ? 'msg-sucesso msg-sucesso-form' : 'msg-erro msg-erro-form';
+    }
+
+    function salvarSenha() {
+      if (btnSalvarSenha.disabled) return;
+      btnSalvarSenha.disabled = true; // evita envio duplicado
+      msgSenha.classList.add('oculto');
+
+      const dados = new FormData();
+      campos.forEach(campo => dados.append(campo.id, campo.value));
+
+      fetch('index.php?controller=definicoes&method=salvarSenha', {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: dados
+      })
+        .then(response => response.json())
+        .then(resposta => {
+          mostrarMsgSenha(resposta.mensagem, resposta.ok);
+          if (resposta.ok) campos.forEach(campo => { campo.value = ''; });
+        })
+        .catch(() => mostrarMsgSenha('Não foi possível alterar a senha. Recarregue a página e tente novamente.', false))
+        .finally(() => { btnSalvarSenha.disabled = false; });
+    }
+
+    btnSalvarSenha.addEventListener('click', salvarSenha);
+    campos.forEach(campo => campo.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        salvarSenha();
+      }
+    }));
   }
 
   const selectTema = document.getElementById('tema');

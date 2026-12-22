@@ -13,6 +13,9 @@ $palavraConfirmacao = $dadosParaView['palavraConfirmacao'] ?? '';
     <input type="text" id="confirmaApagarConta" autocomplete="off"
            data-palavra="<?= htmlspecialchars($palavraConfirmacao) ?>">
 
+    <!-- Erro do envio (preenchido pelo script.js) -->
+    <p id="msgApagarConta" class="msg-erro msg-erro-campo oculto" role="alert"></p>
+
     <div class="acoes-modal">
         <button type="button" class="btn-outline" data-fechar-modal>Cancelar</button>
         <button type="button" class="btn-perigo" id="btnConfirmarApagarConta" disabled>Apagar</button>

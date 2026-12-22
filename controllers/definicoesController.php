@@ -1,8 +1,12 @@
 <?php
 require_once __DIR__ . '/../models/definicoesModel.php';
+require_once __DIR__ . '/../models/usuarioModel.php';
 
 class definicoesController
 {
+    // Frase exigida para apagar a conta (usada no modal e conferida no usuarioController)
+    public const PALAVRA_APAGAR_CONTA = 'Desaparecer como o Gato';
+
     public function definicoes()
     {
         $usuId = (int) ($_SESSION['usuario_id'] ?? 0);
@@ -37,6 +41,52 @@ class definicoesController
         $ok = $model->salvarSaudacaoConfig($usuId, $ativa, $texto);
 
         echo json_encode(['ok' => $ok]);
+        exit;
+    }
+
+    // Altera a senha do usuário logado via fetch (JSON). Aceita somente POST.
+    public function salvarSenha()
+    {
+        header('Content-Type: application/json; charset=utf-8');
+
+        $usuId     = (int) ($_SESSION['usuario_id'] ?? 0);
+        $atual     = $_POST['senhaAtual'] ?? '';
+        $nova      = $_POST['novaSenha'] ?? '';
+        $confirmar = $_POST['confirmarSenha'] ?? '';
+
+        if (!$usuId || $_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->responderSenha(false, 'Requisição inválida.');
+        }
+        if ($atual === '' || $nova === '' || $confirmar === '') {
+            $this->responderSenha(false, 'Preencha os três campos.');
+        }
+        if (!preg_match('/^.{6,}$/us', $nova)) { // conta caracteres, inclusive acentuados
+            $this->responderSenha(false, 'A nova senha deve ter no mínimo 6 caracteres.');
+        }
+        if ($nova !== $confirmar) {
+            $this->responderSenha(false, 'A confirmação não confere com a nova senha.');
+        }
+
+        $model = new usuarioModel();
+        $hash = $model->buscarSenhaPorId($usuId);
+
+        if (!$hash || !password_verify($atual, $hash)) {
+            $this->responderSenha(false, 'Senha atual incorreta.');
+        }
+        if ($nova === $atual) {
+            $this->responderSenha(false, 'A nova senha deve ser diferente da atual.');
+        }
+        if (!$model->atualizarSenha($usuId, password_hash($nova, PASSWORD_DEFAULT))) {
+            $this->responderSenha(false, 'Não foi possível salvar a nova senha.');
+        }
+
+        $this->responderSenha(true, 'Senha alterada com sucesso!');
+    }
+
+    // Envia a resposta JSON e encerra
+    private function responderSenha($ok, $mensagem)
+    {
+        echo json_encode(['ok' => $ok, 'mensagem' => $mensagem]);
         exit;
     }
 
@@ -87,7 +137,7 @@ class definicoesController
     public function apagarConta()
     {
         return [
-            'palavraConfirmacao' => 'Desaparecer como o Gato'
+            'palavraConfirmacao' => self::PALAVRA_APAGAR_CONTA
         ];
     }
 

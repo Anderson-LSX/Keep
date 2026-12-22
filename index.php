@@ -81,6 +81,8 @@ $rotasSomenteModal = [
     'tarefa/apagarTarefa'          => 'index.php?controller=tarefa&method=gestaoTarefa',
     'definicoes/apagarConta'       => 'index.php?controller=definicoes&method=definicoes',
     'definicoes/salvarSaudacao'    => 'index.php?controller=definicoes&method=definicoes',
+    'definicoes/salvarSenha'       => 'index.php?controller=definicoes&method=definicoes',
+    'usuario/apagarContaConfirmada' => 'index.php?controller=definicoes&method=definicoes',
     'definicoes/confirmarTema'     => 'index.php?controller=definicoes&method=definicoes',
     'definicoes/salvarTema'        => 'index.php?controller=definicoes&method=definicoes'
 ];

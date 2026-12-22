@@ -87,19 +87,28 @@
         <section id="senha" class="card card-definicoes oculto">
             <h2 class="titulo-secao">Alterar Senha</h2>
 
+            <!-- Resultado do envio (preenchido pelo script.js) -->
+            <p id="msgSenha" class="msg-erro msg-erro-form oculto" role="alert"></p>
+
+            <!-- Campo: Senha atual -->
+            <div class="campo-form-medio">
+                <label for="senhaAtual"><strong>Senha atual:</strong></label><br>
+                <input type="password" id="senhaAtual" name="senhaAtual" class="input-config input-config-300" autocomplete="current-password">
+            </div>
+
             <!-- Campo: Nova senha -->
             <div class="campo-form-medio">
                 <label for="novaSenha"><strong>Nova senha:</strong></label><br>
-                <input type="password" id="novaSenha" name="novaSenha" class="input-config input-config-300">
+                <input type="password" id="novaSenha" name="novaSenha" class="input-config input-config-300" autocomplete="new-password">
             </div>
 
             <!-- Campo: Confirmar nova senha -->
             <div class="campo-form">
                 <label for="confirmarSenha"><strong>Confirmar nova senha:</strong></label><br>
-                <input type="password" id="confirmarSenha" name="confirmarSenha" class="input-config input-config-300">
+                <input type="password" id="confirmarSenha" name="confirmarSenha" class="input-config input-config-300" autocomplete="new-password">
             </div>
 
-            <button>
+            <button type="button" id="btnSalvarSenha">
                 Salvar nova senha
             </button>
         </section>

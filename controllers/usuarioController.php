@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../models/usuarioModel.php';
+require_once __DIR__ . '/definicoesController.php';
 
 class usuarioController {
     
@@ -57,6 +58,35 @@ class usuarioController {
         } else {
             echo "Usuário não encontrado.";
         }
+    }
+
+    // Apaga a conta do usuário logado via fetch (JSON). Aceita somente POST.
+    public function apagarContaConfirmada()
+    {
+        header('Content-Type: application/json; charset=utf-8');
+
+        $usuId   = (int) ($_SESSION['usuario_id'] ?? 0);
+        $palavra = trim($_POST['palavra'] ?? '');
+
+        // A frase é conferida também aqui, pois a checagem do navegador pode ser burlada
+        if (!$usuId || $_SERVER['REQUEST_METHOD'] !== 'POST'
+            || $palavra !== definicoesController::PALAVRA_APAGAR_CONTA) {
+            echo json_encode(['ok' => false, 'mensagem' => 'Confirmação inválida.']);
+            exit;
+        }
+
+        $usuarioModel = new usuarioModel();
+        if (!$usuarioModel->apagarConta($usuId)) {
+            echo json_encode(['ok' => false, 'mensagem' => 'Não foi possível apagar a conta. Nada foi removido.']);
+            exit;
+        }
+
+        // Encerra a sessão da conta apagada
+        $_SESSION = [];
+        session_destroy();
+
+        echo json_encode(['ok' => true]);
+        exit;
     }
 
     public function salvarEdicao()

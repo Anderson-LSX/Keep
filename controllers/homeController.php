@@ -18,7 +18,7 @@ class homeController {
         $qtdConcluidasUlt30Dias = $model->getQtdConcluidasUlt30Dias($login);
         $totalTarefas = $model->getTotalTarefas($login);
         $tarefasAltaPrioridade = $model->getTarefasAltaPrioridade($login);
-        $tarefasPendentes = $model->getTarefasPendentes($login);
+        $tarefasCanceladas = $model->getQtdTarefasCanceladas($login);
         $tarefasAtrasadas = $model->getTarefasAtrasadas($login);
 
         // Busca lista detalhada para cards de tabela
@@ -35,7 +35,7 @@ class homeController {
             'qtdConcluidasUlt30Dias' => $qtdConcluidasUlt30Dias,
             'totalTarefas' => $totalTarefas,
             'tarefasAltaPrioridade' => $tarefasAltaPrioridade,
-            'tarefasPendentes' => $tarefasPendentes,
+            'tarefasCanceladas' => $tarefasCanceladas,
             'tarefasAtrasadas' => $tarefasAtrasadas,
             'proximasTarefasTabela' => $proximasTarefasTabela,
             'tarefasAtrasadasTabela' => $tarefasAtrasadasTabela,
