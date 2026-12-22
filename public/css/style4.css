@@ -1613,6 +1613,97 @@ input[type="checkbox"]:checked + .switch::before {
 }
 
 /* ==========================================================================
+   19b. Componentes: Badges (Status e Prioridade)
+   Cores guardadas por variáveis; todas as 8 cores ficam disponíveis para uso futuro.
+   ========================================================================== */
+:root {
+    --badge-cinza-bg: #F3F4F6;
+    --badge-cinza-borda: #E5E7EB;
+    --badge-cinza-texto: #4B5563;
+    --badge-vermelho-bg: #FEF2F2;
+    --badge-vermelho-borda: #FECACA;
+    --badge-vermelho-texto: #B91C1C;
+    --badge-amarelo-bg: #FFFBEB;
+    --badge-amarelo-borda: #FDE68A;
+    --badge-amarelo-texto: #92400E;
+    --badge-verde-bg: #F0FDF4;
+    --badge-verde-borda: #BBF7D0;
+    --badge-verde-texto: #15803D;
+    --badge-azul-bg: #EFF6FF;
+    --badge-azul-borda: #BFDBFE;
+    --badge-azul-texto: #1D4ED8;
+    --badge-indigo-bg: #EEF2FF;
+    --badge-indigo-borda: #C7D2FE;
+    --badge-indigo-texto: #4338CA;
+    --badge-roxo-bg: #FAF5FF;
+    --badge-roxo-borda: #E9D5FF;
+    --badge-roxo-texto: #7E22CE;
+    --badge-rosa-bg: #FDF2F8;
+    --badge-rosa-borda: #FBCFE8;
+    --badge-rosa-texto: #BE185D;
+    --badge-ponto-cinza: #9CA3AF;
+    --badge-ponto-vermelho: #EF4444;
+    --badge-ponto-amarelo: #EAB308;
+    --badge-ponto-verde: #22C55E;
+    --badge-ponto-azul: #3B82F6;
+    --badge-ponto-indigo: #6366F1;
+    --badge-ponto-roxo: #A855F7;
+    --badge-ponto-rosa: #EC4899;
+    --badge-prio-bg: #FFFFFF;
+    --badge-prio-borda: #E5E7EB;
+    --badge-prio-texto: #1F2937;
+}
+
+/* Badge base (Status = retangular com cor; Prioridade = branca com bolinha colorida) */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+.badge-cinza { background-color: var(--badge-cinza-bg); border-color: var(--badge-cinza-borda); color: var(--badge-cinza-texto); }
+.badge-vermelho { background-color: var(--badge-vermelho-bg); border-color: var(--badge-vermelho-borda); color: var(--badge-vermelho-texto); }
+.badge-amarelo { background-color: var(--badge-amarelo-bg); border-color: var(--badge-amarelo-borda); color: var(--badge-amarelo-texto); }
+.badge-verde { background-color: var(--badge-verde-bg); border-color: var(--badge-verde-borda); color: var(--badge-verde-texto); }
+.badge-azul { background-color: var(--badge-azul-bg); border-color: var(--badge-azul-borda); color: var(--badge-azul-texto); }
+.badge-indigo { background-color: var(--badge-indigo-bg); border-color: var(--badge-indigo-borda); color: var(--badge-indigo-texto); }
+.badge-roxo { background-color: var(--badge-roxo-bg); border-color: var(--badge-roxo-borda); color: var(--badge-roxo-texto); }
+.badge-rosa { background-color: var(--badge-rosa-bg); border-color: var(--badge-rosa-borda); color: var(--badge-rosa-texto); }
+
+.badge-prio {
+    background-color: var(--badge-prio-bg);
+    border-color: var(--badge-prio-borda);
+    color: var(--badge-prio-texto);
+}
+.badge-prio::before {
+    content: "";
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--ponto, currentColor);
+}
+.badge-prio-cinza::before { --ponto: var(--badge-ponto-cinza); }
+.badge-prio-vermelho::before { --ponto: var(--badge-ponto-vermelho); }
+.badge-prio-amarelo::before { --ponto: var(--badge-ponto-amarelo); }
+.badge-prio-verde::before { --ponto: var(--badge-ponto-verde); }
+.badge-prio-azul::before { --ponto: var(--badge-ponto-azul); }
+.badge-prio-indigo::before { --ponto: var(--badge-ponto-indigo); }
+.badge-prio-roxo::before { --ponto: var(--badge-ponto-roxo); }
+.badge-prio-rosa::before { --ponto: var(--badge-ponto-rosa); }
+
+/* Windows 98: as badges ficam idênticas às dos outros temas (cantos, bolinha e fonte),
+   ignorando o border-radius 0 e a fonte Tahoma aplicados ao resto do tema */
+.badge { border-radius: 8px !important; font-family: 'Roboto', sans-serif; }
+.badge-prio::before { border-radius: 50% !important; }
+
+/* ==========================================================================
    20. Visual Windows 98 (sobrescreve as formas das seções acima)
    ========================================================================== */
 :root {
@@ -1809,4 +1900,254 @@ input[type="radio"], input[type="checkbox"] {
 @keyframes progresso-98 {
     from { width: 0; }
     to   { width: 100%; }
+}
+
+/* ==========================================================================
+   21. Menu estilo "Iniciar" do Windows 98
+   Botão Start na barra de tarefas (rodapé); o painel aparece acima dele e o
+   botão Sair fica dentro do painel, abaixo de Definições.
+   ========================================================================== */
+
+/* A logo do topo passa para dentro do botão Start */
+.logo-topo-pagina { display: none; }
+
+/* O <nav> vira só um ponto de ancoragem acima da barra de tarefas */
+nav.menu-lateral-slide {
+    left: 2px;
+    top: auto;
+    bottom: 40px;
+    width: 230px;
+    max-height: none;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border: 0;
+    overflow: visible;
+    pointer-events: none;
+    transition: none;
+    z-index: 5;
+}
+
+/* Painel do menu: aparece e desaparece suavemente */
+nav.menu-lateral-slide ul {
+    position: relative;
+    width: 230px;
+    max-height: calc(100vh - 60px);
+    box-sizing: border-box;
+    gap: 0;
+    padding: 4px 4px 44px 32px;   /* 32px à esquerda = faixa azul; 44px embaixo = espaço do Sair */
+    background: var(--w-face);
+    box-shadow: var(--w-alto);
+    pointer-events: auto;
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+}
+nav.menu-lateral-slide.retraido ul {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+
+/* Faixa azul vertical com o nome */
+nav.menu-lateral-slide ul::before {
+    content: "Keep 98";
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    bottom: 4px;
+    width: 24px;
+    box-sizing: border-box;
+    padding: 8px 0;
+    background: linear-gradient(0deg, #000080, #1084D0);
+    color: #fff;
+    font: bold 20px/24px Tahoma, "MS Sans Serif", sans-serif;
+    letter-spacing: 1px;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+}
+/* Linha separadora acima do Sair */
+nav.menu-lateral-slide ul::after {
+    content: "";
+    position: absolute;
+    left: 32px;
+    right: 4px;
+    bottom: 42px;
+    border-top: 1px solid #808080;
+    border-bottom: 1px solid #fff;
+}
+
+/* Itens: ícone + texto, sem pílulas */
+nav.menu-lateral-slide li.menu-divisor {
+    margin-top: 4px;
+    padding-top: 5px;
+    border-top: 1px solid #808080;
+    box-shadow: inset 0 1px #fff;
+}
+nav.menu-lateral-slide a {
+    height: 38px;
+    gap: 10px;
+    padding: 0 8px;
+    background: none;
+    box-shadow: none;
+    transition: none;
+}
+nav.menu-lateral-slide a i {
+    width: 24px;
+    height: 24px;
+    font-size: 20px;
+    transition: none;
+}
+/* O JS esconde os textos enquanto anima a largura; aqui o painel não muda de largura */
+nav.menu-lateral-slide.expandindo a span,
+nav.menu-lateral-slide.retraido a span { display: inline; }
+
+/* Botão Start na barra de tarefas */
+nav.menu-lateral-slide .menu-topo {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+nav.menu-lateral-slide .menu-tab {
+    position: fixed;
+    left: 4px;
+    bottom: 4px;
+    width: auto;
+    height: 32px;
+    padding: 0 10px 0 6px;
+    gap: 6px;
+    pointer-events: auto;
+    z-index: 6;
+    transition: padding 0.12s ease;
+}
+nav.menu-lateral-slide .menu-tab .menu-tab-icone { display: none; }
+nav.menu-lateral-slide .menu-tab::before {
+    content: "";
+    width: 22px;
+    height: 22px;
+    background: url("../img/logo-2-do-it-compacto.png") center / contain no-repeat;
+}
+nav.menu-lateral-slide .menu-tab::after {
+    content: "Start";
+    font: bold 14px Tahoma, "MS Sans Serif", sans-serif;
+}
+/* Menu aberto: botão levemente afundado */
+nav.menu-lateral-slide:not(.retraido) .menu-tab {
+    box-shadow: var(--w-fundo) !important;
+    background: repeating-conic-gradient(#C0C0C0 0 25%, #fff 0 50%) 0 0 / 2px 2px !important;
+    padding: 2px 9px 0 7px;
+}
+
+/* Botão Sair dentro do painel, abaixo de Definições (só aparece com o menu aberto) */
+body .btn-sair-topo {
+    top: auto;
+    right: auto;
+    left: 34px;
+    bottom: 44px;
+    width: 194px;
+    height: 38px;
+    gap: 10px;
+    padding: 0 8px;
+    background: none !important;
+    box-shadow: none !important;
+    color: #000 !important;
+    z-index: 6;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.2s ease, visibility 0s;
+}
+body .btn-sair-topo i { width: 24px; font-size: 20px; text-align: center; color: inherit !important; }
+body .btn-sair-topo:hover { background: #000080 !important; color: #fff !important; }
+body:has(nav.menu-lateral-slide.retraido) .btn-sair-topo {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+
+/* Sem o menu lateral, o conteúdo usa a largura toda (nos dois estados do menu) */
+body:has(.menu-lateral-slide ~ .main-content)::before,
+body:has(.menu-lateral-slide.retraido ~ .main-content)::before,
+html:has(.menu-lateral-slide ~ .main-content)::before,
+html:has(.menu-lateral-slide.retraido ~ .main-content)::before,
+.menu-lateral-slide ~ .skeleton-pagina,
+.menu-lateral-slide.retraido ~ .skeleton-pagina { left: 20px; transition: none; }
+.menu-lateral-slide ~ .main-content,
+.menu-lateral-slide.retraido ~ .main-content { margin-left: 20px; transition: none; }
+
+/* ==========================================================================
+   22. Windows 98: sub-menu de seções vira abas (Estatísticas e Definições)
+   As abas ficam abaixo do breadcrumb; só a seção da aba selecionada aparece.
+   - Definições: o JS já alterna as seções (classe .oculto) e marca a aba (.ativo).
+   - Estatísticas: a aba é escolhida pelo link (#id) via :target; sem link, vale a primeira.
+   ========================================================================== */
+
+/* Uma coluna: faixa de abas em cima, painel embaixo */
+.layout-secoes {
+    display: block;
+}
+
+/* A navegação deixa de ser uma janela lateral e vira só a faixa de abas */
+.layout-secoes .menu-secoes {
+    position: static;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+}
+.layout-secoes .menu-secoes .titulo-secao { display: none; }
+.layout-secoes .menu-secoes ul {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 0;
+    padding: 0 0 0 4px;
+}
+
+/* Aba não selecionada: mais baixa, no relevo de aba do Windows 98 */
+.layout-secoes .menu-secoes a,
+.layout-secoes .menu-secoes a:hover,
+.layout-secoes .menu-secoes a.ativo,
+.layout-secoes .menu-secoes a.ativo:hover {
+    position: relative;
+    height: 24px;
+    margin: 4px 0 0;
+    padding: 0 12px;
+    background: var(--w-face);
+    color: #000;
+    box-shadow: inset 1px 1px #fff, inset -1px 0 #000, inset -2px 0 #808080;
+    transition: none;
+}
+.layout-secoes .menu-secoes a.link-perigo,
+.layout-secoes .menu-secoes a.link-perigo:hover { color: #9C0000; }
+
+/* Aba selecionada: mais alta e unida ao painel */
+.layout-secoes .menu-secoes a[data-secao].ativo,
+.layout-secoes:not(:has(.conteudo-secoes > section:target)) .menu-secoes li:first-child a:not([data-secao]),
+.layout-secoes:has(#resumo:target) .menu-secoes a[href="#resumo"],
+.layout-secoes:has(#status:target) .menu-secoes a[href="#status"],
+.layout-secoes:has(#prioridade:target) .menu-secoes a[href="#prioridade"],
+.layout-secoes:has(#tempo:target) .menu-secoes a[href="#tempo"],
+.layout-secoes:has(#outras:target) .menu-secoes a[href="#outras"] {
+    z-index: 2;
+    height: 28px;
+    margin: 0 -2px -2px;
+    padding: 0 14px 2px;
+    background: var(--w-face);
+    color: #000;
+    box-shadow: inset 1px 1px #fff, inset -1px 0 #000, inset -2px 0 #808080;
+}
+
+/* Painel: sem a barra de título (o nome já está na aba) */
+.layout-secoes .conteudo-secoes > section.card { padding: 16px; }
+.layout-secoes .conteudo-secoes > section > .titulo-secao { display: none; }
+
+/* Estatísticas: mostra só a seção escolhida (ou a primeira, se nenhuma foi escolhida) */
+.layout-secoes .conteudo-secoes > section:not(.card-definicoes) {
+    display: none;
+    scroll-margin-top: 140px;   /* ao clicar na aba, a faixa de abas continua visível */
+}
+.layout-secoes .conteudo-secoes > section:not(.card-definicoes):target,
+.layout-secoes:not(:has(.conteudo-secoes > section:target)) .conteudo-secoes > section:not(.card-definicoes):first-child {
+    display: block;
 }

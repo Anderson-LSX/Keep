@@ -1738,3 +1738,75 @@ input[type="checkbox"]:checked + .switch::before { content: "✓"; display: bloc
 /* Skeleton e logo do login */
 .skeleton-pagina { --sk-claro: #DFDFDF; --sk-escuro: #A0A0A0; }
 .logo-login { mix-blend-mode: multiply; }
+
+/* Barra de título no topo de todos os modais; o X fica por cima dela */
+#modalContent .modal-form { margin-top: 0; }
+#modalContent h1,
+#modalContent h2 {
+    background: var(--w-titulo);
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 16px;
+    margin: -17px -17px 16px;
+    padding: 3px 32px 3px 8px;
+}
+
+/* Opções de rádio e marcação sem a caixa dos campos de texto */
+input[type="radio"], input[type="checkbox"] {
+    width: auto;
+    margin: 0 4px 0 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* Barra de progresso clássica na troca de tema (enquanto o Windows 98 está ativo) */
+#modalContent:has(.tema-carregando) {
+    width: 400px;
+    padding: 40px 14px 18px;
+    background: #C0C0C0;
+    color: #000;
+    border: 0;
+    border-radius: 0;
+    box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+}
+#modalContent:has(.tema-carregando)::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    right: 3px;
+    height: 22px;
+    background: linear-gradient(90deg, #000080, #1084D0);
+}
+.tema-carregando {
+    align-items: stretch;
+    gap: 10px;
+    padding: 0;
+}
+.tema-carregando span {
+    order: -1;
+}
+.tema-carregando .spinner {
+    width: 100%;
+    height: 24px;
+    box-sizing: border-box;
+    padding: 3px;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    box-shadow: inset -1px -1px #fff, inset 1px 1px #808080, inset -2px -2px #dfdfdf, inset 2px 2px #000;
+    animation: none;
+}
+.tema-carregando .spinner::before {
+    content: "";
+    display: block;
+    height: 100%;
+    background: repeating-linear-gradient(90deg, #000080 0 11px, transparent 11px 13px);
+    animation: progresso-98 1.5s steps(24) forwards;
+}
+@keyframes progresso-98 {
+    from { width: 0; }
+    to   { width: 100%; }
+}

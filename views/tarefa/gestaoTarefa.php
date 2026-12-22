@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../partials/badges.php'; ?>
 <!-- Card header -->
 <div class="card-headers">
     <h1>Minhas Tarefas</h1>
@@ -34,14 +35,10 @@
                     <td><?= htmlspecialchars($tarefa['TASK_TIPOTAREFA']) ?></td>
                     <td><?= htmlspecialchars(date('d/m/Y H:i', strtotime($tarefa['TASK_DATAFIM']))) ?></td>
                     <td>
-                        <span class="tag prioridade-<?= strtolower($tarefa['TASK_PRIORIDADE']) ?>">
-                            <?= htmlspecialchars(ucfirst($tarefa['TASK_PRIORIDADE'])) ?>
-                        </span>
+                        <?= badgePrioridade($tarefa['TASK_PRIORIDADE']) ?>
                     </td>
                     <td>
-                        <span class="status status-<?= strtolower($tarefa['TASK_STATUS']) ?>">
-                            <?= htmlspecialchars(ucfirst($tarefa['TASK_STATUS'])) ?>
-                        </span>
+                        <?= badgeStatus($tarefa['TASK_STATUS']) ?>
                     </td>
                     <td class="acoes">
                         <button class="btn ver" data-acao="ver-tarefa" data-task-id="<?= (int) $tarefa['TASK_ID'] ?>">

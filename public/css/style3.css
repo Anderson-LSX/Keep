@@ -1626,3 +1626,89 @@ input[type="checkbox"]:checked + .switch::before {
 @keyframes spinner-girar {
     to { transform: rotate(360deg); }
 }
+
+/* ==========================================================================
+   19b. Componentes: Badges (Status e Prioridade)
+   Cores guardadas por variáveis; todas as 8 cores ficam disponíveis para uso futuro.
+   ========================================================================== */
+:root {
+    --badge-cinza-bg: rgba(156, 163, 175, 0.14);
+    --badge-cinza-borda: rgba(156, 163, 175, 0.38);
+    --badge-cinza-texto: #9CA3AF;
+    --badge-vermelho-bg: rgba(248, 113, 113, 0.14);
+    --badge-vermelho-borda: rgba(248, 113, 113, 0.38);
+    --badge-vermelho-texto: #F87171;
+    --badge-amarelo-bg: rgba(251, 191, 36, 0.14);
+    --badge-amarelo-borda: rgba(251, 191, 36, 0.38);
+    --badge-amarelo-texto: #FBBF24;
+    --badge-verde-bg: rgba(74, 222, 128, 0.14);
+    --badge-verde-borda: rgba(74, 222, 128, 0.38);
+    --badge-verde-texto: #4ADE80;
+    --badge-azul-bg: rgba(96, 165, 250, 0.14);
+    --badge-azul-borda: rgba(96, 165, 250, 0.38);
+    --badge-azul-texto: #60A5FA;
+    --badge-indigo-bg: rgba(129, 140, 248, 0.14);
+    --badge-indigo-borda: rgba(129, 140, 248, 0.38);
+    --badge-indigo-texto: #818CF8;
+    --badge-roxo-bg: rgba(192, 132, 252, 0.14);
+    --badge-roxo-borda: rgba(192, 132, 252, 0.38);
+    --badge-roxo-texto: #C084FC;
+    --badge-rosa-bg: rgba(244, 114, 182, 0.14);
+    --badge-rosa-borda: rgba(244, 114, 182, 0.38);
+    --badge-rosa-texto: #F472B6;
+    --badge-ponto-cinza: #9CA3AF;
+    --badge-ponto-vermelho: #EF4444;
+    --badge-ponto-amarelo: #EAB308;
+    --badge-ponto-verde: #22C55E;
+    --badge-ponto-azul: #3B82F6;
+    --badge-ponto-indigo: #6366F1;
+    --badge-ponto-roxo: #A855F7;
+    --badge-ponto-rosa: #EC4899;
+    --badge-prio-bg: rgba(255, 255, 255, 0.04);
+    --badge-prio-borda: #4A5270;
+    --badge-prio-texto: #FFFFFF;
+}
+
+/* Badge base (Status = retangular com cor; Prioridade = branca com bolinha colorida) */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+.badge-cinza { background-color: var(--badge-cinza-bg); border-color: var(--badge-cinza-borda); color: var(--badge-cinza-texto); }
+.badge-vermelho { background-color: var(--badge-vermelho-bg); border-color: var(--badge-vermelho-borda); color: var(--badge-vermelho-texto); }
+.badge-amarelo { background-color: var(--badge-amarelo-bg); border-color: var(--badge-amarelo-borda); color: var(--badge-amarelo-texto); }
+.badge-verde { background-color: var(--badge-verde-bg); border-color: var(--badge-verde-borda); color: var(--badge-verde-texto); }
+.badge-azul { background-color: var(--badge-azul-bg); border-color: var(--badge-azul-borda); color: var(--badge-azul-texto); }
+.badge-indigo { background-color: var(--badge-indigo-bg); border-color: var(--badge-indigo-borda); color: var(--badge-indigo-texto); }
+.badge-roxo { background-color: var(--badge-roxo-bg); border-color: var(--badge-roxo-borda); color: var(--badge-roxo-texto); }
+.badge-rosa { background-color: var(--badge-rosa-bg); border-color: var(--badge-rosa-borda); color: var(--badge-rosa-texto); }
+
+.badge-prio {
+    background-color: var(--badge-prio-bg);
+    border-color: var(--badge-prio-borda);
+    color: var(--badge-prio-texto);
+}
+.badge-prio::before {
+    content: "";
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--ponto, currentColor);
+}
+.badge-prio-cinza::before { --ponto: var(--badge-ponto-cinza); }
+.badge-prio-vermelho::before { --ponto: var(--badge-ponto-vermelho); }
+.badge-prio-amarelo::before { --ponto: var(--badge-ponto-amarelo); }
+.badge-prio-verde::before { --ponto: var(--badge-ponto-verde); }
+.badge-prio-azul::before { --ponto: var(--badge-ponto-azul); }
+.badge-prio-indigo::before { --ponto: var(--badge-ponto-indigo); }
+.badge-prio-roxo::before { --ponto: var(--badge-ponto-roxo); }
+.badge-prio-rosa::before { --ponto: var(--badge-ponto-rosa); }

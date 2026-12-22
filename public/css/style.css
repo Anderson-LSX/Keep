@@ -1611,3 +1611,89 @@ input[type="checkbox"]:checked + .switch::before {
 @keyframes spinner-girar {
     to { transform: rotate(360deg); }
 }
+
+/* ==========================================================================
+   19b. Componentes: Badges (Status e Prioridade)
+   Cores guardadas por variáveis; todas as 8 cores ficam disponíveis para uso futuro.
+   ========================================================================== */
+:root {
+    --badge-cinza-bg: #F3F4F6;
+    --badge-cinza-borda: #E5E7EB;
+    --badge-cinza-texto: #4B5563;
+    --badge-vermelho-bg: #FEF2F2;
+    --badge-vermelho-borda: #FECACA;
+    --badge-vermelho-texto: #B91C1C;
+    --badge-amarelo-bg: #FFFBEB;
+    --badge-amarelo-borda: #FDE68A;
+    --badge-amarelo-texto: #92400E;
+    --badge-verde-bg: #F0FDF4;
+    --badge-verde-borda: #BBF7D0;
+    --badge-verde-texto: #15803D;
+    --badge-azul-bg: #EFF6FF;
+    --badge-azul-borda: #BFDBFE;
+    --badge-azul-texto: #1D4ED8;
+    --badge-indigo-bg: #EEF2FF;
+    --badge-indigo-borda: #C7D2FE;
+    --badge-indigo-texto: #4338CA;
+    --badge-roxo-bg: #FAF5FF;
+    --badge-roxo-borda: #E9D5FF;
+    --badge-roxo-texto: #7E22CE;
+    --badge-rosa-bg: #FDF2F8;
+    --badge-rosa-borda: #FBCFE8;
+    --badge-rosa-texto: #BE185D;
+    --badge-ponto-cinza: #9CA3AF;
+    --badge-ponto-vermelho: #EF4444;
+    --badge-ponto-amarelo: #EAB308;
+    --badge-ponto-verde: #22C55E;
+    --badge-ponto-azul: #3B82F6;
+    --badge-ponto-indigo: #6366F1;
+    --badge-ponto-roxo: #A855F7;
+    --badge-ponto-rosa: #EC4899;
+    --badge-prio-bg: #FFFFFF;
+    --badge-prio-borda: #E5E7EB;
+    --badge-prio-texto: #1F2937;
+}
+
+/* Badge base (Status = retangular com cor; Prioridade = branca com bolinha colorida) */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+.badge-cinza { background-color: var(--badge-cinza-bg); border-color: var(--badge-cinza-borda); color: var(--badge-cinza-texto); }
+.badge-vermelho { background-color: var(--badge-vermelho-bg); border-color: var(--badge-vermelho-borda); color: var(--badge-vermelho-texto); }
+.badge-amarelo { background-color: var(--badge-amarelo-bg); border-color: var(--badge-amarelo-borda); color: var(--badge-amarelo-texto); }
+.badge-verde { background-color: var(--badge-verde-bg); border-color: var(--badge-verde-borda); color: var(--badge-verde-texto); }
+.badge-azul { background-color: var(--badge-azul-bg); border-color: var(--badge-azul-borda); color: var(--badge-azul-texto); }
+.badge-indigo { background-color: var(--badge-indigo-bg); border-color: var(--badge-indigo-borda); color: var(--badge-indigo-texto); }
+.badge-roxo { background-color: var(--badge-roxo-bg); border-color: var(--badge-roxo-borda); color: var(--badge-roxo-texto); }
+.badge-rosa { background-color: var(--badge-rosa-bg); border-color: var(--badge-rosa-borda); color: var(--badge-rosa-texto); }
+
+.badge-prio {
+    background-color: var(--badge-prio-bg);
+    border-color: var(--badge-prio-borda);
+    color: var(--badge-prio-texto);
+}
+.badge-prio::before {
+    content: "";
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--ponto, currentColor);
+}
+.badge-prio-cinza::before { --ponto: var(--badge-ponto-cinza); }
+.badge-prio-vermelho::before { --ponto: var(--badge-ponto-vermelho); }
+.badge-prio-amarelo::before { --ponto: var(--badge-ponto-amarelo); }
+.badge-prio-verde::before { --ponto: var(--badge-ponto-verde); }
+.badge-prio-azul::before { --ponto: var(--badge-ponto-azul); }
+.badge-prio-indigo::before { --ponto: var(--badge-ponto-indigo); }
+.badge-prio-roxo::before { --ponto: var(--badge-ponto-roxo); }
+.badge-prio-rosa::before { --ponto: var(--badge-ponto-rosa); }

@@ -25,7 +25,12 @@
         <ul>
             <li><a href="#geral" class="ativo" data-secao="geral">Geral</a></li>
             <li><a href="#senha" data-secao="senha">Minha senha</a></li>
-            <li><a href="#" class="link-perigo" data-acao="abrir-modal-apagar-conta">Apagar minha conta</a></li>
+            <?php if ($temaAtivo === 'win-98'): ?>
+                <!-- Win-98: o item vira a aba "Zona de perigo" (o botão que abre o modal fica dentro dela) -->
+                <li><a href="#perigo" class="link-perigo" data-secao="perigo">Zona de perigo</a></li>
+            <?php else: ?>
+                <li><a href="#" class="link-perigo" data-acao="abrir-modal-apagar-conta">Apagar minha conta</a></li>
+            <?php endif; ?>
         </ul>
     </nav>
 
@@ -98,6 +103,19 @@
                 Salvar nova senha
             </button>
         </section>
+
+        <?php if ($temaAtivo === 'win-98'): ?>
+        <!-- Seção Zona de perigo (somente no tema Win-98) -->
+        <section id="perigo" class="card card-definicoes oculto">
+            <h2 class="titulo-secao">Zona de perigo</h2>
+
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.</p>
+
+            <button type="button" class="btn-perigo" data-acao="abrir-modal-apagar-conta">
+                Apagar minha conta
+            </button>
+        </section>
+        <?php endif; ?>
 
     </div>
 </div>

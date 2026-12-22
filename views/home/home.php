@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../partials/badges.php'; ?>
 <link rel="icon" type="image/png" href="public/img/favicon-2-do-it.png" />
 
 <!-- Card headers de boas-vindas -->
@@ -70,10 +71,10 @@
                         <td><?= htmlspecialchars($tarefa['TASK_ID']) ?></td>
                         <td><?= htmlspecialchars($tarefa['TASK_TITULO']) ?></td>
                         <td><?= htmlspecialchars($tarefa['TASK_TIPOTAREFA']) ?></td>
-                        <td><?= htmlspecialchars($tarefa['TASK_PRIORIDADE']) ?></td>
+                        <td><?= badgePrioridade($tarefa['TASK_PRIORIDADE']) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($tarefa['TASK_DATAINICIO'])) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($tarefa['TASK_DATAFIM'])) ?></td>
-                        <td><?= htmlspecialchars($tarefa['TASK_STATUS']) ?></td>
+                        <td><?= badgeStatus($tarefa['TASK_STATUS']) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -101,10 +102,10 @@
                         <td><?= $t['TASK_ID'] ?></td>
                         <td><?= htmlspecialchars($t['TASK_TITULO']) ?></td>
                         <td><?= htmlspecialchars($t['TASK_TIPOTAREFA']) ?></td>
-                        <td><?= $t['TASK_PRIORIDADE'] ?></td>
+                        <td><?= badgePrioridade($t['TASK_PRIORIDADE']) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($t['TASK_DATAINICIO'])) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($t['TASK_DATAFIM'])) ?></td>
-                        <td><?= $t['TASK_STATUS'] ?></td>
+                        <td><?= badgeStatus($t['TASK_STATUS']) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -132,10 +133,10 @@
                         <td><?= $t['TASK_ID'] ?></td>
                         <td><?= htmlspecialchars($t['TASK_TITULO']) ?></td>
                         <td><?= htmlspecialchars($t['TASK_TIPOTAREFA']) ?></td>
-                        <td><?= $t['TASK_PRIORIDADE'] ?></td>
+                        <td><?= badgePrioridade($t['TASK_PRIORIDADE']) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($t['TASK_DATAINICIO'])) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($t['TASK_DATAFIM'])) ?></td>
-                        <td><?= $t['TASK_STATUS'] ?></td>
+                        <td><?= badgeStatus($t['TASK_STATUS']) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -163,11 +164,11 @@
                         <td><?= $t['TASK_ID'] ?></td>
                         <td><?= htmlspecialchars($t['TASK_TITULO']) ?></td>
                         <td><?= htmlspecialchars($t['TASK_TIPOTAREFA']) ?></td>
-                        <td><?= $t['TASK_PRIORIDADE'] ?></td>
+                        <td><?= badgePrioridade($t['TASK_PRIORIDADE']) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($t['TASK_DATAINICIO'])) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($t['TASK_DATAFIM'])) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($t['TASK_DATAREALIZACAO'])) ?></td>
-                        <td><?= $t['TASK_STATUS'] ?></td>
+                        <td><?= badgeStatus($t['TASK_STATUS']) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

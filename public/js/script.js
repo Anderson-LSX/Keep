@@ -220,9 +220,12 @@ function aplicarTema(tema) {
       nova.href = 'public/css/' + resposta.arquivo;
       nova.onload = () => {
         atual.remove();
+        const temaAnterior = document.getElementById('tema').dataset.temaAtual;
         document.getElementById('tema').dataset.temaAtual = tema;
         aplicandoTema = false;
         fecharModal();
+        // O Win-98 monta a aba "Zona de perigo" no servidor: ao entrar ou sair dele, recarrega
+        if (tema === 'win-98' || temaAnterior === 'win-98') window.location.reload();
       };
       nova.onerror = () => { nova.remove(); falhaTema(); };
       atual.after(nova);
