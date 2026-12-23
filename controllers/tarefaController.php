@@ -91,13 +91,27 @@ class tarefaController {
             $porPagina = 10;
         }
 
-        $totalTarefas = $tarefaModel->contarTarefasPorUsuario((int) $usu_id);
+        // Filtros e ordenação vindos da URL (somente valores previstos)
+        $escolher = function ($chave, array $validos, $padrao = '') {
+            $valor = $_GET[$chave] ?? '';
+            return in_array($valor, $validos, true) ? $valor : $padrao;
+        };
+        $filtros = [
+            'busca'      => is_string($_GET['busca'] ?? '') ? trim($_GET['busca'] ?? '') : '',
+            'status'     => $escolher('status', ['pendente', 'concluída', 'cancelada', 'atrasada']),
+            'prioridade' => $escolher('prioridade', ['baixa', 'média', 'alta']),
+            'tipo'       => is_string($_GET['tipo'] ?? '') ? ($_GET['tipo'] ?? '') : ''
+        ];
+        $ordem = $escolher('ordem', ['titulo', 'tipo', 'vencimento', 'prioridade', 'status', 'inicio', 'realizacao'], 'vencimento');
+        $direcao = $escolher('dir', ['asc', 'desc'], 'asc');
+
+        $totalTarefas = $tarefaModel->contarTarefasPorUsuario((int) $usu_id, $filtros);
         $totalPaginas = max(1, (int) ceil($totalTarefas / $porPagina));
         $paginaAtual = max(1, (int) ($_GET['pagina'] ?? 1));
         $paginaAtual = min($paginaAtual, $totalPaginas);
         $offset = ($paginaAtual - 1) * $porPagina;
 
-        $tarefas = $tarefaModel->listarTarefasPaginadas((int) $usu_id, $porPagina, $offset);
+        $tarefas = $tarefaModel->listarTarefasPaginadas((int) $usu_id, $porPagina, $offset, $filtros, $ordem, $direcao);
 
         return [
             'tarefas' => $tarefas,
@@ -105,7 +119,11 @@ class tarefaController {
             'totalPaginas' => $totalPaginas,
             'totalTarefas' => $totalTarefas,
             'porPagina' => $porPagina,
-            'opcoesPorPagina' => $opcoesPorPagina
+            'opcoesPorPagina' => $opcoesPorPagina,
+            'filtros' => $filtros,
+            'ordem' => $ordem,
+            'direcao' => $direcao,
+            'tipos' => $tarefaModel->listarTiposPorUsuario((int) $usu_id)
         ];
     }
 

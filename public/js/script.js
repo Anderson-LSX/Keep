@@ -394,11 +394,19 @@ document.addEventListener("DOMContentLoaded", function() {
     alert("Sua sessão expirou por inatividade. Faça login novamente.");
   }
 
+  // Filtros de Minhas tarefas: ao escolher uma opção, a lista já é filtrada
+  document.querySelectorAll('.barra-filtros select').forEach(select => {
+    select.addEventListener('change', () => select.form.submit());
+  });
+
   const selectPorPagina = document.querySelector('[data-acao="mudar-por-pagina"]');
   if (selectPorPagina) {
     selectPorPagina.addEventListener('change', function() {
       const porPagina = encodeURIComponent(this.value);
-      window.location.href = 'index.php?controller=tarefa&method=gestaoTarefa&pagina=1&por_pagina=' + porPagina;
+      const url = new URL(window.location.href); // mantém filtros e ordenação
+      url.searchParams.set('pagina', 1);
+      url.searchParams.set('por_pagina', porPagina);
+      window.location.href = url;
     });
   }
 

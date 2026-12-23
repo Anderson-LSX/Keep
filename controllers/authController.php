@@ -141,7 +141,7 @@ class authController {
 
     public function novaSenha() {
         if (!isset($_SESSION['reset_login'])) {
-            return ['erro' => 'Sessão expirada. Recomece o processo.'];
+            $this->recomecarRecuperacao();
         }
 
         $erro = $_SESSION['erro_nova_senha'] ?? null;
@@ -150,17 +150,32 @@ class authController {
         return ['erro' => $erro];
     }
 
+    // Sem sessão de recuperação, volta ao Passo 1 com o aviso
+    private function recomecarRecuperacao() {
+        $_SESSION['erro_esqueci_senha'] = 'Sessão expirada. Recomece o processo.';
+        header('Location: index.php?controller=auth&method=esqueciSenha');
+        exit;
+    }
+
     public function processaNovaSenha() {
         if (!isset($_SESSION['reset_login'])) {
-            header('Location: index.php?controller=auth&method=esqueciSenha');
-            exit;
+            $this->recomecarRecuperacao();
         }
 
-        $novaSenha = trim($_POST['nova_senha'] ?? '');
+        // Sem trim: o login compara a senha exatamente como foi digitada
+        $novaSenha = $_POST['nova_senha'] ?? '';
+        $confirmar = $_POST['confirmar_senha'] ?? '';
         $login = $_SESSION['reset_login'];
 
-        if ($novaSenha === '') {
-            $_SESSION['erro_nova_senha'] = 'Senha inválida.';
+        $erro = null;
+        if (!preg_match('/^.{6,}$/us', $novaSenha)) {
+            $erro = 'A nova senha deve ter no mínimo 6 caracteres.';
+        } elseif ($novaSenha !== $confirmar) {
+            $erro = 'A confirmação não confere com a nova senha.';
+        }
+
+        if ($erro) {
+            $_SESSION['erro_nova_senha'] = $erro;
             header('Location: index.php?controller=auth&method=novaSenha');
             exit;
         }
@@ -224,8 +239,10 @@ class authController {
                 $erroPrincipal = 'Todos os campos, exceto "apelido" são de preenchimento obrigatório.';
             } elseif ($senha === '' || $repeteSenha === '') {
                 $erroPrincipal = 'Todos os campos, exceto "apelido" são de preenchimento obrigatório.';
-            } elseif (!filter_var($idade, FILTER_VALIDATE_INT)) {
-                $erroPrincipal = 'Idade inválida.';
+            } elseif (filter_var($idade, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 120]]) === false) {
+                $erroPrincipal = 'A idade deve ser um número entre 1 e 120.';
+            } elseif (!preg_match('/^.{6,}$/us', $senha)) {
+                $erroPrincipal = 'A senha deve ter no mínimo 6 caracteres.';
             } elseif ($senha !== $repeteSenha) {
                 $erroPrincipal = 'As senhas não conferem.';
             }
@@ -261,13 +278,32 @@ class authController {
             'senhaHash' => $senhaHash
         ];
 
-        $inseriu = $this->authModel->insertUser($dadosUsuario);
+        // A gravação pode falhar devolvendo false ou lançando exceção: tratamos as duas
+        $erroGravacao = 'Não foi possível concluir o cadastro. Tente novamente.';
+        try {
+            $inseriu = $this->authModel->insertUser($dadosUsuario);
+        } catch (mysqli_sql_exception $e) {
+            $inseriu = false;
+            if ($e->getCode() === 1062) { // registro duplicado
+                $erroGravacao = 'Login já está em uso. Escolha outro.';
+            }
+        }
 
         if ($inseriu) {
             return ['sucesso' => 'Cadastro realizado com sucesso! Faça login a seguir.'];
-        } else {
-            return ['erro' => 'Falha ao cadastrar usuário.'];
         }
+
+        // Volta ao cadastro com a mensagem, mantendo os dados (menos as senhas)
+        $_SESSION['erros_cadastro'] = ['principal' => $erroGravacao];
+        $_SESSION['dados_cadastro'] = [
+            'nome' => $nome,
+            'apelido' => $apelido,
+            'idade' => $idade,
+            'login' => $login,
+            'aceitaTermos' => $aceitaTermos
+        ];
+        header("Location: index.php?controller=auth&method=cadastro");
+        exit;
     }
 
     // =================== LOGOUT ===================

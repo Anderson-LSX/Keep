@@ -71,24 +71,58 @@ class tarefaModel {
     /**
      * Conta o total de tarefas de um usuário para cálculo de paginação.
      */
-    public function contarTarefasPorUsuario(int $usu_id): int {
+    // Colunas permitidas na ordenação (o valor vindo da URL nunca entra direto no SQL)
+    private const ORDENACAO = [
+        'titulo'     => 'TASK_TITULO',
+        'tipo'       => 'TASK_TIPOTAREFA',
+        'vencimento' => 'TASK_DATAFIM',
+        'prioridade' => "FIELD(TASK_PRIORIDADE, 'baixa', 'média', 'alta')",
+        'status'     => 'CAST(TASK_STATUS AS CHAR)',   // ordem alfabética, não a ordem do ENUM
+        'inicio'     => 'TASK_DATAINICIO',
+        'realizacao' => 'TASK_DATAREALIZACAO'
+    ];
+
+    // Monta o WHERE usado pela contagem e pela listagem
+    private function montarFiltro(int $usu_id, array $filtros): array {
+        $where = ['USU_ID = :usu_id'];
+        $params = [':usu_id' => $usu_id];
+
+        foreach (['status' => 'TASK_STATUS', 'prioridade' => 'TASK_PRIORIDADE', 'tipo' => 'TASK_TIPOTAREFA'] as $chave => $coluna) {
+            if (($filtros[$chave] ?? '') !== '') {
+                $where[] = "$coluna = :$chave";
+                $params[":$chave"] = $filtros[$chave];
+            }
+        }
+
+        if (($filtros['busca'] ?? '') !== '') {
+            // % e _ digitados são procurados como texto comum
+            $termo = '%' . addcslashes($filtros['busca'], '%_\\') . '%';
+            $where[] = '(TASK_TITULO LIKE :busca1 OR TASK_TIPOTAREFA LIKE :busca2 OR TASK_DESCRICAO LIKE :busca3)';
+            $params += [':busca1' => $termo, ':busca2' => $termo, ':busca3' => $termo];
+        }
+
+        return [implode(' AND ', $where), $params];
+    }
+
+    public function contarTarefasPorUsuario(int $usu_id, array $filtros = []): int {
         try {
-            $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM TAREFAS WHERE USU_ID = :usu_id");
-            $stmt->bindValue(':usu_id', $usu_id, PDO::PARAM_INT);
-            $stmt->execute();
+            [$where, $params] = $this->montarFiltro($usu_id, $filtros);
+            $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM TAREFAS WHERE $where");
+            $stmt->execute($params);
             return (int) $stmt->fetchColumn();
         } catch (PDOException $e) {
             return 0;
         }
     }
 
-    /**
-     * Lista tarefas do usuário com paginação (LIMIT e OFFSET).
-     */
-    public function listarTarefasPaginadas(int $usu_id, int $limite, int $offset): array {
+    public function listarTarefasPaginadas(int $usu_id, int $limite, int $offset, array $filtros = [], string $ordem = 'vencimento', string $direcao = 'asc'): array {
         try {
+            [$where, $params] = $this->montarFiltro($usu_id, $filtros);
+            $coluna = self::ORDENACAO[$ordem] ?? 'TASK_DATAFIM';
+            $sentido = $direcao === 'desc' ? 'DESC' : 'ASC';
+
             $stmt = $this->pdo->prepare("
-                SELECT 
+                SELECT
                     TASK_ID,
                     TASK_TITULO,
                     TASK_TIPOTAREFA,
@@ -96,15 +130,28 @@ class tarefaModel {
                     TASK_PRIORIDADE,
                     TASK_STATUS
                 FROM TAREFAS
-                WHERE USU_ID = :usu_id
-                ORDER BY TASK_DATAFIM ASC
+                WHERE $where
+                ORDER BY $coluna $sentido, TASK_ID ASC
                 LIMIT :limite OFFSET :offset
             ");
-            $stmt->bindValue(':usu_id', $usu_id, PDO::PARAM_INT);
+            foreach ($params as $nome => $valor) {
+                $stmt->bindValue($nome, $valor);
+            }
             $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
             $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
             $stmt->execute();
             return $stmt->fetchAll();
+        } catch (PDOException $e) {
+            return [];
+        }
+    }
+
+    // Tipos já usados pelo usuário, para o filtro
+    public function listarTiposPorUsuario(int $usu_id): array {
+        try {
+            $stmt = $this->pdo->prepare("SELECT DISTINCT TASK_TIPOTAREFA FROM TAREFAS WHERE USU_ID = :usu_id ORDER BY TASK_TIPOTAREFA");
+            $stmt->execute([':usu_id' => $usu_id]);
+            return $stmt->fetchAll(PDO::FETCH_COLUMN);
         } catch (PDOException $e) {
             return [];
         }

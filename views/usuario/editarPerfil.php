@@ -1,12 +1,3 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>Editar Perfil</title>
-    <link rel="icon" type="image/png" href="public/img/favicon-2-do-it.png" />
-</head>
-<body>
-
 <!-- Cabeçalho da página -->
 <div class="card-headers">
     <h1>Editar Perfil</h1>
@@ -24,6 +15,10 @@
 
 <!-- Card com o formulário -->
 <div class="card">
+
+    <?php if (!empty($dadosParaView['erro'])): ?>
+        <p class="msg-erro msg-erro-form" role="alert"><?= htmlspecialchars($dadosParaView['erro']) ?></p>
+    <?php endif; ?>
 
     <form action="index.php?controller=usuario&method=salvarEdicao" method="POST">
 
@@ -44,6 +39,3 @@
         </button>
     </form>
 </div>
-
-</body>
-</html>

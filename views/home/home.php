@@ -54,7 +54,7 @@
     <div class="card">
     <div class="card-cabecalho">
         <div class="titulo-secao">Próximas tarefas</div>
-        <a href="#" class="link-ver-mais" data-sem-acao="1">ver mais</a>
+        <a href="index.php?controller=tarefa&method=gestaoTarefa&amp;status=pendente&amp;ordem=vencimento&amp;dir=asc" class="link-ver-mais">ver mais</a>
     </div>
     <hr><br>
     <?php if (!empty($dadosParaView['proximasTarefasTabela'])): ?>
@@ -86,7 +86,7 @@
     <div class="card">    
     <div class="card-cabecalho">
         <div class="titulo-secao">Tarefas em atraso</div>
-        <a href="#" class="link-ver-mais" data-sem-acao="1">ver mais</a>
+        <a href="index.php?controller=tarefa&method=gestaoTarefa&amp;status=atrasada&amp;ordem=vencimento&amp;dir=asc" class="link-ver-mais">ver mais</a>
     </div>
     <hr><br>
     <?php if (!empty($dadosParaView['tarefasAtrasadasTabela'])): ?>
@@ -117,7 +117,7 @@
     <div class="card">
     <div class="card-cabecalho">
         <div class="titulo-secao">Todas as tarefas</div>
-        <a href="#" class="link-ver-mais" data-sem-acao="1">ver mais</a>
+        <a href="index.php?controller=tarefa&method=gestaoTarefa&amp;ordem=inicio&amp;dir=desc" class="link-ver-mais">ver mais</a>
     </div>
     <hr><br>
     <?php if (!empty($dadosParaView['todasTarefasTabela'])): ?>
@@ -148,7 +148,7 @@
     <div class="card">
         <div class="card-cabecalho">
             <div class="titulo-secao">Últimas Tarefas realizadas</div>
-            <a href="#" class="link-ver-mais" data-sem-acao="1">ver mais</a>
+            <a href="index.php?controller=tarefa&method=gestaoTarefa&amp;status=conclu%C3%ADda&amp;ordem=realizacao&amp;dir=desc" class="link-ver-mais">ver mais</a>
         </div>
         <hr><br>
         <?php if (!empty($dadosParaView['ultimasTarefasRealizadasTabela'])): ?>
