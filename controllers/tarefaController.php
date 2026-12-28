@@ -3,6 +3,9 @@ require_once __DIR__ . '/../models/tarefaModel.php';  // Importa o model da tare
 
 class tarefaController {
 
+    // Status que o usuário pode escolher (mesma grafia usada nas consultas da Home)
+    private const STATUS = ['PENDENTE', 'CONCLUÍDA', 'CANCELADA'];
+
     // ===================== NOVA TAREFA =====================
 
     // Exibe o formulário de nova tarefa (modal)
@@ -16,7 +19,8 @@ class tarefaController {
     private function dadosFormNovaTarefa(array $valores = [], $erro = null) {
         date_default_timezone_set('America/Sao_Paulo');
         $dataPadrao = new DateTime();
-        $dataPadrao->modify('+5 minutes');
+        // Sugere 1 hora à frente: sobra tempo para preencher sem cair abaixo do mínimo de 5 minutos
+        $dataPadrao->modify('+1 hour');
 
         return [
             'titulo'                => $valores['titulo'] ?? '',
@@ -87,13 +91,27 @@ class tarefaController {
             $porPagina = 10;
         }
 
-        $totalTarefas = $tarefaModel->contarTarefasPorUsuario((int) $usu_id);
+        // Filtros e ordenação vindos da URL (somente valores previstos)
+        $escolher = function ($chave, array $validos, $padrao = '') {
+            $valor = $_GET[$chave] ?? '';
+            return in_array($valor, $validos, true) ? $valor : $padrao;
+        };
+        $filtros = [
+            'busca'      => is_string($_GET['busca'] ?? '') ? trim($_GET['busca'] ?? '') : '',
+            'status'     => $escolher('status', ['pendente', 'concluída', 'cancelada', 'atrasada']),
+            'prioridade' => $escolher('prioridade', ['baixa', 'média', 'alta']),
+            'tipo'       => is_string($_GET['tipo'] ?? '') ? ($_GET['tipo'] ?? '') : ''
+        ];
+        $ordem = $escolher('ordem', ['titulo', 'tipo', 'vencimento', 'prioridade', 'status', 'inicio', 'realizacao'], 'vencimento');
+        $direcao = $escolher('dir', ['asc', 'desc'], 'asc');
+
+        $totalTarefas = $tarefaModel->contarTarefasPorUsuario((int) $usu_id, $filtros);
         $totalPaginas = max(1, (int) ceil($totalTarefas / $porPagina));
         $paginaAtual = max(1, (int) ($_GET['pagina'] ?? 1));
         $paginaAtual = min($paginaAtual, $totalPaginas);
         $offset = ($paginaAtual - 1) * $porPagina;
 
-        $tarefas = $tarefaModel->listarTarefasPaginadas((int) $usu_id, $porPagina, $offset);
+        $tarefas = $tarefaModel->listarTarefasPaginadas((int) $usu_id, $porPagina, $offset, $filtros, $ordem, $direcao);
 
         return [
             'tarefas' => $tarefas,
@@ -101,7 +119,11 @@ class tarefaController {
             'totalPaginas' => $totalPaginas,
             'totalTarefas' => $totalTarefas,
             'porPagina' => $porPagina,
-            'opcoesPorPagina' => $opcoesPorPagina
+            'opcoesPorPagina' => $opcoesPorPagina,
+            'filtros' => $filtros,
+            'ordem' => $ordem,
+            'direcao' => $direcao,
+            'tipos' => $tarefaModel->listarTiposPorUsuario((int) $usu_id)
         ];
     }
 
@@ -152,6 +174,8 @@ class tarefaController {
             'tipo'           => $tarefa['task_tipotarefa'] ?? '',
             'prioridade'     => $tarefa['task_prioridade'] ?? '',
             'dataVencimento' => $tarefa['task_datafim'] ?? '',
+            'status'         => $this->normalizarStatus($tarefa['task_status'] ?? ''),
+            'statusOpcoes'   => $this->opcoesStatus($tarefa['task_status'] ?? ''),
             'erro'           => null
         ];
     }
@@ -172,9 +196,23 @@ class tarefaController {
         $datafim    = $_POST['datafim'] ?? '';
         $descricao  = trim($_POST['descricao'] ?? '');
 
+        // Carrega a tarefa gravada: confirma o dono e permite saber o que mudou
+        $atual = $this->buscarTarefaDoUsuario($taskId);
+        if (!$atual) {
+            return ['erroCarregar' => 'Tarefa não encontrada ou acesso não autorizado.'];
+        }
+
+        $status = $this->normalizarStatus($_POST['status'] ?? $atual['task_status'] ?? '');
+        $statusOpcoes = $this->opcoesStatus($atual['task_status'] ?? '');
+
         $erro = null;
-        if (!$taskId || $titulo === '' || $tipotarefa === '' || !$this->validarData($datafim)) {
-            $erro = 'Preencha todos os campos corretamente.';
+        if ($titulo === '' || $tipotarefa === '') {
+            $erro = 'Título e tipo são obrigatórios.';
+        } elseif (!in_array($status, $statusOpcoes, true)) {
+            $erro = 'Status inválido.';
+        } elseif ($this->dataMudou($datafim, $atual['task_datafim']) && !$this->validarData($datafim)) {
+            // A regra dos 5 minutos só vale para uma data NOVA; tarefa vencida pode ser editada
+            $erro = 'Data de vencimento inválida. A nova data deve ser no mínimo 5 minutos à frente.';
         } else {
             $tarefaModel = new tarefaModel();
             $resultado = $tarefaModel->atualizarTarefa([
@@ -184,7 +222,8 @@ class tarefaController {
                 'tipotarefa'  => $tipotarefa,
                 'prioridade'  => $prioridade,
                 'datafim'     => $datafim,
-                'descricao'   => $descricao
+                'descricao'   => $descricao,
+                'status'      => $status
             ]);
 
             if ($resultado['sucesso']) {
@@ -201,8 +240,27 @@ class tarefaController {
             'tipo'           => $tipotarefa,
             'prioridade'     => $prioridade,
             'dataVencimento' => $datafim,
+            'status'         => $status,
+            'statusOpcoes'   => $statusOpcoes,
             'erro'           => $erro
         ];
+    }
+
+    // Compara as datas até o minuto (o campo datetime-local não envia segundos)
+    private function dataMudou($nova, $gravada) {
+        date_default_timezone_set('America/Sao_Paulo');
+        return date('Y-m-d H:i', strtotime($nova)) !== date('Y-m-d H:i', strtotime($gravada));
+    }
+
+    // Maiúsculas, incluindo o Í (strtoupper não converte letras acentuadas)
+    private function normalizarStatus($status) {
+        $status = strtoupper(strtr(trim((string) $status), ['í' => 'Í']));
+        return $status === '' ? 'PENDENTE' : $status;
+    }
+
+    // Opções do select. Um status já gravado fora da lista é mantido, para não ser trocado sem querer
+    private function opcoesStatus($gravado) {
+        return array_values(array_unique(array_merge(self::STATUS, [$this->normalizarStatus($gravado)])));
     }
 
     // ===================== APAGAR =====================

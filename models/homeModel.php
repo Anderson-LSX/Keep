@@ -29,28 +29,25 @@ class homeModel {
 
     // Métodos que retornam números - views
     public function getQtdProximasTarefas($login) {
-    // Conecta ao banco via método conectar()
     $conn = $this->conectar();
 
-    $quantidade = 0;
-
-    // Consulta a view correta de tarefas pendentes para o usuário
-    $sql = "SELECT tarefas_pendentes FROM vw_tarefas_pendentes_por_usuario WHERE USU_ID = (SELECT USU_ID FROM USUARIO WHERE USU_LOGIN = ?)";
+    // Conta direto na tabela somente as tarefas com status pendente
+    $sql = "
+        SELECT COUNT(*) AS total
+        FROM tarefas
+        WHERE TASK_STATUS = 'pendente'
+          AND USU_ID = (SELECT USU_ID FROM usuario WHERE USU_LOGIN = ?)
+    ";
 
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("s", $login);
     $stmt->execute();
-
-    $resultado = $stmt->get_result();
-
-    if ($resultado && $row = $resultado->fetch_assoc()) {
-        $quantidade = $row['tarefas_pendentes'];
-    }
+    $linha = $stmt->get_result()->fetch_assoc();
 
     $stmt->close();
     $conn->close();
 
-    return $quantidade;
+    return (int) ($linha['total'] ?? 0);
     }
 
     public function getQtdConcluidasUlt30Dias($login) {
@@ -141,32 +138,25 @@ class homeModel {
     return $tarefasAltaPrioridade ?: 0; // Se null, retorna 0
     }
 
-    public function getTarefasPendentes($login) {
+    public function getQtdTarefasCanceladas($login) {
     $conn = $this->conectar();
 
-    // Buscar ID do usuário pelo login
-    $sqlId = "SELECT USU_ID FROM USUARIO WHERE USU_LOGIN = ?";
-    $stmtId = $conn->prepare($sqlId);
-    $stmtId->bind_param("s", $login);
-    $stmtId->execute();
-    $resultId = $stmtId->get_result();
+    $sql = "
+        SELECT COUNT(*) AS total
+        FROM tarefas
+        WHERE TASK_STATUS = 'cancelada'
+          AND USU_ID = (SELECT USU_ID FROM usuario WHERE USU_LOGIN = ?)
+    ";
 
-    if ($row = $resultId->fetch_assoc()) {
-        $usu_id = $row['USU_ID'];
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("s", $login);
+    $stmt->execute();
+    $linha = $stmt->get_result()->fetch_assoc();
 
-        // Agora consulta a view com o ID do usuário
-        $sql = "SELECT tarefas_pendentes FROM vw_tarefas_pendentes_por_usuario WHERE USU_ID = ?";
-        $stmt = $conn->prepare($sql);
-        $stmt->bind_param("i", $usu_id);
-        $stmt->execute();
-        $result = $stmt->get_result();
+    $stmt->close();
+    $conn->close();
 
-        if ($row = $result->fetch_assoc()) {
-            return $row['tarefas_pendentes'];
-        }
-    }
-
-    return 0;
+    return (int) ($linha['total'] ?? 0);
     }
 
     public function getTarefasAtrasadas($login) {
@@ -206,7 +196,6 @@ class homeModel {
             WHERE USU_ID = (
                 SELECT USU_ID FROM usuario WHERE USU_LOGIN = ?
             )
-            AND TASK_DATAFIM >= CURDATE()
             AND TASK_STATUS = 'PENDENTE'
             ORDER BY TASK_DATAFIM ASC
             LIMIT 5

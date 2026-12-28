@@ -8,7 +8,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
         <!-- Link único para CSS -->
-        <link rel="stylesheet" href="public/css/style.css" />
+        <link rel="stylesheet" href="public/css/<?= htmlspecialchars($arquivoCss ?? 'style.css') ?>" id="folha-tema" />
+        <link rel="stylesheet" href="public/css/espaco_triturador.css" />
         <!-- Icones menu -->
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
 
@@ -70,13 +71,13 @@
                     </a>
                 </li>
         
-                <li><a href="#">
+                <li><a href="index.php?controller=espaco&method=espaco" class="<?= ($controller ?? '') === 'espaco' ? 'ativo' : '' ?>">
                     <i class="bi bi-card-image"></i>
                     <span>Meu espaço</span>
                     </a>
                 </li>
 
-                <li><a href="#">
+                <li><a href="index.php?controller=triturador&method=triturador" class="<?= ($controller ?? '') === 'triturador' ? 'ativo' : '' ?>">
                     <i class="bi bi-trash"></i>
                     <span>Triturador de papel</span>
                     </a>

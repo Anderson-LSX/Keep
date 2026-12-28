@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap');
+
 /* ==========================================================================
    FOLHA DE ESTILOS PRINCIPAL — ORGANIZADOR MVC (2-DO-IT)
    Padrão de organização: ITCSS / SMACSS (Tokens -> Base -> Layout -> Componentes -> Páginas)
@@ -21,6 +23,7 @@
    16. Páginas: Autenticação & Login
    17. Páginas: Gestão de Tarefas
    18. Páginas: Definições
+   19. Componentes: Aplicação de Tema (loading)
    ========================================================================== */
 /* ==========================================================================
    01. Design Tokens (:root)
@@ -47,7 +50,6 @@
    02. Base & Reset
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap');
 /* Cor de fundo do site e fonte*/
 body {
     font-family: 'Roboto', sans-serif;
@@ -1163,7 +1165,7 @@ button:disabled {
   .radiobox-modais {
     display: flex;
     gap: 10px;
-    margin-bottom: 10px;"
+    margin-bottom: 10px;
   }
 
 /* ==========================================================================
@@ -1584,4 +1586,158 @@ input[type="checkbox"]:checked + .switch {
 }
 input[type="checkbox"]:checked + .switch::before {
     transform: translateX(26px);
+}
+
+/* ==========================================================================
+   19. Componentes: Aplicação de Tema (loading)
+   ========================================================================== */
+.tema-carregando {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 30px;
+}
+
+.spinner {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 4px solid var(--cor-fundo-ativo);
+    border-top-color: var(--cor-primaria);
+    animation: spinner-girar 0.8s linear infinite;
+}
+
+@keyframes spinner-girar {
+    to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   19b. Componentes: Badges (Status e Prioridade)
+   Cores guardadas por variáveis; todas as 8 cores ficam disponíveis para uso futuro.
+   ========================================================================== */
+:root {
+    --badge-cinza-bg: #F3F4F6;
+    --badge-cinza-borda: #E5E7EB;
+    --badge-cinza-texto: #4B5563;
+    --badge-vermelho-bg: #FEF2F2;
+    --badge-vermelho-borda: #FECACA;
+    --badge-vermelho-texto: #B91C1C;
+    --badge-amarelo-bg: #FFFBEB;
+    --badge-amarelo-borda: #FDE68A;
+    --badge-amarelo-texto: #92400E;
+    --badge-verde-bg: #F0FDF4;
+    --badge-verde-borda: #BBF7D0;
+    --badge-verde-texto: #15803D;
+    --badge-azul-bg: #EFF6FF;
+    --badge-azul-borda: #BFDBFE;
+    --badge-azul-texto: #1D4ED8;
+    --badge-indigo-bg: #EEF2FF;
+    --badge-indigo-borda: #C7D2FE;
+    --badge-indigo-texto: #4338CA;
+    --badge-roxo-bg: #FAF5FF;
+    --badge-roxo-borda: #E9D5FF;
+    --badge-roxo-texto: #7E22CE;
+    --badge-rosa-bg: #FDF2F8;
+    --badge-rosa-borda: #FBCFE8;
+    --badge-rosa-texto: #BE185D;
+    --badge-ponto-cinza: #9CA3AF;
+    --badge-ponto-vermelho: #EF4444;
+    --badge-ponto-amarelo: #EAB308;
+    --badge-ponto-verde: #22C55E;
+    --badge-ponto-azul: #3B82F6;
+    --badge-ponto-indigo: #6366F1;
+    --badge-ponto-roxo: #A855F7;
+    --badge-ponto-rosa: #EC4899;
+    --badge-prio-bg: #FFFFFF;
+    --badge-prio-borda: #E5E7EB;
+    --badge-prio-texto: #1F2937;
+}
+
+/* Badge base (Status = retangular com cor; Prioridade = branca com bolinha colorida) */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+.badge-cinza { background-color: var(--badge-cinza-bg); border-color: var(--badge-cinza-borda); color: var(--badge-cinza-texto); }
+.badge-vermelho { background-color: var(--badge-vermelho-bg); border-color: var(--badge-vermelho-borda); color: var(--badge-vermelho-texto); }
+.badge-amarelo { background-color: var(--badge-amarelo-bg); border-color: var(--badge-amarelo-borda); color: var(--badge-amarelo-texto); }
+.badge-verde { background-color: var(--badge-verde-bg); border-color: var(--badge-verde-borda); color: var(--badge-verde-texto); }
+.badge-azul { background-color: var(--badge-azul-bg); border-color: var(--badge-azul-borda); color: var(--badge-azul-texto); }
+.badge-indigo { background-color: var(--badge-indigo-bg); border-color: var(--badge-indigo-borda); color: var(--badge-indigo-texto); }
+.badge-roxo { background-color: var(--badge-roxo-bg); border-color: var(--badge-roxo-borda); color: var(--badge-roxo-texto); }
+.badge-rosa { background-color: var(--badge-rosa-bg); border-color: var(--badge-rosa-borda); color: var(--badge-rosa-texto); }
+
+.badge-prio {
+    background-color: var(--badge-prio-bg);
+    border-color: var(--badge-prio-borda);
+    color: var(--badge-prio-texto);
+}
+.badge-prio::before {
+    content: "";
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--ponto, currentColor);
+}
+.badge-prio-cinza::before { --ponto: var(--badge-ponto-cinza); }
+.badge-prio-vermelho::before { --ponto: var(--badge-ponto-vermelho); }
+.badge-prio-amarelo::before { --ponto: var(--badge-ponto-amarelo); }
+.badge-prio-verde::before { --ponto: var(--badge-ponto-verde); }
+.badge-prio-azul::before { --ponto: var(--badge-ponto-azul); }
+.badge-prio-indigo::before { --ponto: var(--badge-ponto-indigo); }
+.badge-prio-roxo::before { --ponto: var(--badge-ponto-roxo); }
+.badge-prio-rosa::before { --ponto: var(--badge-ponto-rosa); }
+
+/* ==========================================================================
+   Minhas tarefas: pesquisa, filtros e ordenação
+   ========================================================================== */
+.barra-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.barra-filtros input,
+.barra-filtros select {
+    width: auto;
+    margin: 0;
+}
+
+.barra-filtros .filtro-busca {
+    flex: 1 1 260px;
+}
+
+.th-ordenar {
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* Termos de uso */
+.card-termos {
+    background-color: #FFFFFF;
+    border: 1px solid var(--cor-fundo-ativo);
+    border-radius: 20px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+    max-width: 760px;
+    margin: 40px auto 80px;
+    padding: 28px 30px;
+    line-height: 1.6;
+}
+
+.card-termos h2 {
+    font-size: 16px;
+    margin-bottom: 4px;
 }

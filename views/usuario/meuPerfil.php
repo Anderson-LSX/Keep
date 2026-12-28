@@ -18,6 +18,10 @@
 
 <!-- Card com dados do perfil -->
 <div class="card card-relativo">
+    <?php if (!empty($dadosParaView['sucesso'])): ?>
+        <p class="msg-sucesso msg-sucesso-form" role="status"><?= htmlspecialchars($dadosParaView['sucesso']) ?></p>
+    <?php endif; ?>
+
     <p><strong>Nome:</strong> <?= htmlspecialchars($dadosParaView['nome']) ?></p>
     <p><strong>ID do Usuário:</strong> <?= htmlspecialchars($dadosParaView['id']) ?></p>
     <p><strong>Apelido:</strong> <?= !empty($dadosParaView['apelido']) ? htmlspecialchars($dadosParaView['apelido']) : '—' ?></p>

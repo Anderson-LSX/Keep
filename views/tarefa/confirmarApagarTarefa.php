@@ -10,8 +10,8 @@ $taskId = (int) ($dadosParaView['id'] ?? 0);
 ?>
 
 <div class="modal-form">
-    <h2>Tem certeza?</h2>
-    <p>Esta ação não pode ser desfeita.</p>
+    <h2>Mover para o triturador?</h2>
+    <p>A tarefa será enviada para o Triturador de Papel, onde poderá ser restaurada ou excluída definitivamente.</p>
     <div class="acoes-modal">
         <button type="button" class="btn-outline" data-fechar-modal>Cancelar</button>
         <button type="button" class="btn-perigo" data-acao="confirmar-apagar-tarefa" data-task-id="<?= $taskId ?>">Confirmar</button>

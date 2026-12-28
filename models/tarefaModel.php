@@ -71,24 +71,58 @@ class tarefaModel {
     /**
      * Conta o total de tarefas de um usuário para cálculo de paginação.
      */
-    public function contarTarefasPorUsuario(int $usu_id): int {
+    // Colunas permitidas na ordenação (o valor vindo da URL nunca entra direto no SQL)
+    private const ORDENACAO = [
+        'titulo'     => 'TASK_TITULO',
+        'tipo'       => 'TASK_TIPOTAREFA',
+        'vencimento' => 'TASK_DATAFIM',
+        'prioridade' => "FIELD(TASK_PRIORIDADE, 'baixa', 'média', 'alta')",
+        'status'     => 'CAST(TASK_STATUS AS CHAR)',   // ordem alfabética, não a ordem do ENUM
+        'inicio'     => 'TASK_DATAINICIO',
+        'realizacao' => 'TASK_DATAREALIZACAO'
+    ];
+
+    // Monta o WHERE usado pela contagem e pela listagem
+    private function montarFiltro(int $usu_id, array $filtros): array {
+        $where = ['USU_ID = :usu_id', 'TASK_EXCLUIDA = 0'];
+        $params = [':usu_id' => $usu_id];
+
+        foreach (['status' => 'TASK_STATUS', 'prioridade' => 'TASK_PRIORIDADE', 'tipo' => 'TASK_TIPOTAREFA'] as $chave => $coluna) {
+            if (($filtros[$chave] ?? '') !== '') {
+                $where[] = "$coluna = :$chave";
+                $params[":$chave"] = $filtros[$chave];
+            }
+        }
+
+        if (($filtros['busca'] ?? '') !== '') {
+            // % e _ digitados são procurados como texto comum
+            $termo = '%' . addcslashes($filtros['busca'], '%_\\') . '%';
+            $where[] = '(TASK_TITULO LIKE :busca1 OR TASK_TIPOTAREFA LIKE :busca2 OR TASK_DESCRICAO LIKE :busca3)';
+            $params += [':busca1' => $termo, ':busca2' => $termo, ':busca3' => $termo];
+        }
+
+        return [implode(' AND ', $where), $params];
+    }
+
+    public function contarTarefasPorUsuario(int $usu_id, array $filtros = []): int {
         try {
-            $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM TAREFAS WHERE USU_ID = :usu_id");
-            $stmt->bindValue(':usu_id', $usu_id, PDO::PARAM_INT);
-            $stmt->execute();
+            [$where, $params] = $this->montarFiltro($usu_id, $filtros);
+            $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM TAREFAS WHERE $where");
+            $stmt->execute($params);
             return (int) $stmt->fetchColumn();
         } catch (PDOException $e) {
             return 0;
         }
     }
 
-    /**
-     * Lista tarefas do usuário com paginação (LIMIT e OFFSET).
-     */
-    public function listarTarefasPaginadas(int $usu_id, int $limite, int $offset): array {
+    public function listarTarefasPaginadas(int $usu_id, int $limite, int $offset, array $filtros = [], string $ordem = 'vencimento', string $direcao = 'asc'): array {
         try {
+            [$where, $params] = $this->montarFiltro($usu_id, $filtros);
+            $coluna = self::ORDENACAO[$ordem] ?? 'TASK_DATAFIM';
+            $sentido = $direcao === 'desc' ? 'DESC' : 'ASC';
+
             $stmt = $this->pdo->prepare("
-                SELECT 
+                SELECT
                     TASK_ID,
                     TASK_TITULO,
                     TASK_TIPOTAREFA,
@@ -96,15 +130,28 @@ class tarefaModel {
                     TASK_PRIORIDADE,
                     TASK_STATUS
                 FROM TAREFAS
-                WHERE USU_ID = :usu_id
-                ORDER BY TASK_DATAFIM ASC
+                WHERE $where
+                ORDER BY $coluna $sentido, TASK_ID ASC
                 LIMIT :limite OFFSET :offset
             ");
-            $stmt->bindValue(':usu_id', $usu_id, PDO::PARAM_INT);
+            foreach ($params as $nome => $valor) {
+                $stmt->bindValue($nome, $valor);
+            }
             $stmt->bindValue(':limite', $limite, PDO::PARAM_INT);
             $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
             $stmt->execute();
             return $stmt->fetchAll();
+        } catch (PDOException $e) {
+            return [];
+        }
+    }
+
+    // Tipos já usados pelo usuário, para o filtro
+    public function listarTiposPorUsuario(int $usu_id): array {
+        try {
+            $stmt = $this->pdo->prepare("SELECT DISTINCT TASK_TIPOTAREFA FROM TAREFAS WHERE USU_ID = :usu_id AND TASK_EXCLUIDA = 0 ORDER BY TASK_TIPOTAREFA");
+            $stmt->execute([':usu_id' => $usu_id]);
+            return $stmt->fetchAll(PDO::FETCH_COLUMN);
         } catch (PDOException $e) {
             return [];
         }
@@ -143,6 +190,11 @@ class tarefaModel {
 
 public function atualizarTarefa(array $dados): array {
     try {
+        // Concluída: grava a data de realização (mantém a primeira, se já existir).
+        // Qualquer outro status: limpa a data, pois a tarefa não está mais realizada.
+        $concluida = $dados['status'] === 'CONCLUÍDA';
+        $dataRealizacao = $concluida ? 'COALESCE(TASK_DATAREALIZACAO, :agora)' : 'NULL';
+
         // Prepara o SQL para atualizar os campos da tarefa
         $sql = "
             UPDATE TAREFAS
@@ -151,29 +203,36 @@ public function atualizarTarefa(array $dados): array {
                 TASK_TIPOTAREFA = :tipotarefa,
                 TASK_PRIORIDADE = :prioridade,
                 TASK_DATAFIM    = :datafim,
-                TASK_DESCRICAO  = :descricao
+                TASK_DESCRICAO  = :descricao,
+                TASK_STATUS     = :status,
+                TASK_DATAREALIZACAO = $dataRealizacao
             WHERE TASK_ID = :task_id AND USU_ID = :usu_id
         ";
 
         $stmt = $this->pdo->prepare($sql);
 
         // Executa a atualização com os dados fornecidos
-        $stmt->execute([
+        $parametros = [
             ':titulo'     => $dados['titulo'],
             ':tipotarefa' => $dados['tipotarefa'],
             ':prioridade' => $dados['prioridade'],
             ':datafim'    => $dados['datafim'],
             ':descricao'  => $dados['descricao'],
+            ':status'     => $dados['status'],
             ':task_id'    => $dados['task_id'],
             ':usu_id'     => $dados['usu_id']
-        ]);
+        ];
 
-        // Verifica se alguma linha foi afetada
-        if ($stmt->rowCount() > 0) {
-            return ['sucesso' => true];
-        } else {
-            return ['sucesso' => false, 'erro' => 'Nenhuma alteração feita ou tarefa não encontrada.'];
+        // :agora só existe no SQL quando a tarefa é concluída (horário de São Paulo)
+        if ($concluida) {
+            $parametros[':agora'] = (new DateTime('now', new DateTimeZone('America/Sao_Paulo')))->format('Y-m-d H:i:s');
         }
+
+        $stmt->execute($parametros);
+
+        // Zero linhas alteradas não é erro (salvar sem mudar nada).
+        // A existência e o dono da tarefa já foram conferidos no controller.
+        return ['sucesso' => true];
 
     } catch (PDOException $e) {
         return ['sucesso' => false, 'erro' => 'Erro ao atualizar tarefa: ' . $e->getMessage()];
@@ -182,7 +241,7 @@ public function atualizarTarefa(array $dados): array {
 
 public function apagarTarefa($taskId, $usu_id): array {
     try {
-        $sql = "DELETE FROM TAREFAS WHERE TASK_ID = :task_id AND USU_ID = :usu_id";
+        $sql = "UPDATE TAREFAS SET TASK_EXCLUIDA = 1, TASK_DATA_EXCLUSAO = NOW() WHERE TASK_ID = :task_id AND USU_ID = :usu_id AND TASK_EXCLUIDA = 0";
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindParam(':task_id', $taskId, PDO::PARAM_INT);
         $stmt->bindParam(':usu_id', $usu_id, PDO::PARAM_INT);

@@ -27,6 +27,7 @@ $rotasLivres = [
     'auth/login',
     'auth/loginSubmit',
     'auth/cadastro',
+    'auth/termos',
     'auth/cadastroSubmit',
     'auth/esqueciSenha',
     'auth/validaDadosParaReset',
@@ -80,7 +81,13 @@ $rotasSomenteModal = [
     'tarefa/confirmarApagarTarefa' => 'index.php?controller=tarefa&method=gestaoTarefa',
     'tarefa/apagarTarefa'          => 'index.php?controller=tarefa&method=gestaoTarefa',
     'definicoes/apagarConta'       => 'index.php?controller=definicoes&method=definicoes',
-    'definicoes/salvarSaudacao'    => 'index.php?controller=definicoes&method=definicoes'
+    'definicoes/salvarSaudacao'    => 'index.php?controller=definicoes&method=definicoes',
+    'definicoes/salvarDinamica'    => 'index.php?controller=definicoes&method=definicoes',
+    'definicoes/reporSaudacoes'    => 'index.php?controller=definicoes&method=definicoes',
+    'definicoes/salvarSenha'       => 'index.php?controller=definicoes&method=definicoes',
+    'usuario/apagarContaConfirmada' => 'index.php?controller=definicoes&method=definicoes',
+    'definicoes/confirmarTema'     => 'index.php?controller=definicoes&method=definicoes',
+    'definicoes/salvarTema'        => 'index.php?controller=definicoes&method=definicoes'
 ];
 
 if (isset($rotasSomenteModal["$controller/$method"]) && !$ehAjax) {
@@ -124,6 +131,8 @@ if (file_exists($controllerFile)) {
                 } else {
                     // Requisição normal (página do site) -> exibe dentro do layout
                     if (isset($_SESSION['usuario_logado'])) {
+                        require_once 'controllers/definicoesController.php';
+                        $arquivoCss = definicoesController::cssAtivo();
                         require_once 'layout.php';
                     } else {
                         require_once 'layout_public.php';

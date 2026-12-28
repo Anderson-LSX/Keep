@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../partials/badges.php'; ?>
 <!-- Card header -->
 <div class="card-headers">
     <h1>Minhas Tarefas</h1>
@@ -13,16 +14,69 @@
     </p>
 </div>
 
+<?php
+$filtros = $filtros ?? ['busca' => '', 'status' => '', 'prioridade' => '', 'tipo' => ''];
+$ordem = $ordem ?? 'vencimento';
+$direcao = $direcao ?? 'asc';
+$porPagina = $porPagina ?? 10;
+
+// Parâmetros que paginação e ordenação precisam manter
+$parametros = array_filter($filtros, 'strlen') + ['ordem' => $ordem, 'dir' => $direcao, 'por_pagina' => $porPagina];
+$url = function (array $extra) use ($parametros) {
+    $query = ['controller' => 'tarefa', 'method' => 'gestaoTarefa'] + array_merge($parametros, $extra);
+    return htmlspecialchars('index.php?' . http_build_query($query));
+};
+
+// Cabeçalho clicável: o primeiro clique ordena crescente, o seguinte inverte
+$cabecalho = function ($chave, $rotulo) use ($url, $ordem, $direcao) {
+    $ativo = $ordem === $chave;
+    $proxima = $ativo && $direcao === 'asc' ? 'desc' : 'asc';
+    $icone = !$ativo ? 'bi-arrow-down-up' : ($direcao === 'asc' ? 'bi-arrow-up' : 'bi-arrow-down');
+    $aria = $ativo ? ' aria-sort="' . ($direcao === 'asc' ? 'ascending' : 'descending') . '"' : '';
+    return '<th' . $aria . '><a class="th-ordenar" href="' . $url(['ordem' => $chave, 'dir' => $proxima, 'pagina' => 1]) . '">'
+        . $rotulo . ' <i class="bi ' . $icone . '"></i></a></th>';
+};
+
+$listas = [
+    'status'     => ['Todos os status', ['pendente' => 'Pendente', 'concluída' => 'Concluída', 'cancelada' => 'Cancelada', 'atrasada' => 'Atrasada']],
+    'prioridade' => ['Todas as prioridades', ['alta' => 'Alta', 'média' => 'Média', 'baixa' => 'Baixa']],
+    'tipo'       => ['Todos os tipos', array_combine($tipos ?? [], $tipos ?? [])]
+];
+?>
 <div class="card">
+<!-- Barra de pesquisa e filtros -->
+<form class="barra-filtros" method="GET" action="index.php" role="search">
+    <input type="hidden" name="controller" value="tarefa">
+    <input type="hidden" name="method" value="gestaoTarefa">
+    <input type="hidden" name="ordem" value="<?= htmlspecialchars($ordem) ?>">
+    <input type="hidden" name="dir" value="<?= htmlspecialchars($direcao) ?>">
+    <input type="hidden" name="por_pagina" value="<?= (int) $porPagina ?>">
+
+    <input type="search" name="busca" class="filtro-busca" placeholder="Pesquisar por título, tipo ou descrição"
+           aria-label="Pesquisar tarefas" value="<?= htmlspecialchars($filtros['busca']) ?>">
+
+    <?php foreach ($listas as $nome => [$todos, $opcoes]): ?>
+        <select name="<?= $nome ?>" aria-label="<?= $todos ?>">
+            <option value=""><?= $todos ?></option>
+            <?php foreach ($opcoes as $valor => $rotulo): ?>
+                <option value="<?= htmlspecialchars($valor) ?>"<?= (string) $valor === $filtros[$nome] ? ' selected' : '' ?>><?= htmlspecialchars($rotulo) ?></option>
+            <?php endforeach; ?>
+        </select>
+    <?php endforeach; ?>
+
+    <button type="submit">Pesquisar</button>
+    <a class="btn-padrao" href="index.php?controller=tarefa&method=gestaoTarefa">Limpar</a>
+</form>
+
 <!-- Tabela para gestão de tarefas -->
 <table class="tabela-tarefas">
     <thead>
         <tr>
-            <th>Título</th>
-            <th>Tipo da Tarefa</th>
-            <th>Vencimento da Tarefa</th>
-            <th>Prioridade</th>
-            <th>Status</th>
+            <?= $cabecalho('titulo', 'Título') ?>
+            <?= $cabecalho('tipo', 'Tipo da Tarefa') ?>
+            <?= $cabecalho('vencimento', 'Vencimento da Tarefa') ?>
+            <?= $cabecalho('prioridade', 'Prioridade') ?>
+            <?= $cabecalho('status', 'Status') ?>
             <th class="th-centro">Ações</th>
         </tr>
     </thead>
@@ -34,14 +88,10 @@
                     <td><?= htmlspecialchars($tarefa['TASK_TIPOTAREFA']) ?></td>
                     <td><?= htmlspecialchars(date('d/m/Y H:i', strtotime($tarefa['TASK_DATAFIM']))) ?></td>
                     <td>
-                        <span class="tag prioridade-<?= strtolower($tarefa['TASK_PRIORIDADE']) ?>">
-                            <?= htmlspecialchars(ucfirst($tarefa['TASK_PRIORIDADE'])) ?>
-                        </span>
+                        <?= badgePrioridade($tarefa['TASK_PRIORIDADE']) ?>
                     </td>
                     <td>
-                        <span class="status status-<?= strtolower($tarefa['TASK_STATUS']) ?>">
-                            <?= htmlspecialchars(ucfirst($tarefa['TASK_STATUS'])) ?>
-                        </span>
+                        <?= badgeStatus($tarefa['TASK_STATUS']) ?>
                     </td>
                     <td class="acoes">
                         <button class="btn ver" data-acao="ver-tarefa" data-task-id="<?= (int) $tarefa['TASK_ID'] ?>">
@@ -92,7 +142,7 @@ $fim = min($paginaAtual * $porPagina, $totalTarefas);
 
             <nav class="paginacao" aria-label="Paginação de tarefas">
                 <?php if ($paginaAtual > 1): ?>
-                    <a class="paginacao-item" href="index.php?controller=tarefa&method=gestaoTarefa&pagina=<?= $paginaAtual - 1 ?>&por_pagina=<?= $porPagina ?>" aria-label="Página anterior">
+                    <a class="paginacao-item" href="<?= $url(['pagina' => $paginaAtual - 1]) ?>" aria-label="Página anterior">
                         <i class="bi bi-chevron-left"></i>
                     </a>
                 <?php else: ?>
@@ -105,12 +155,12 @@ $fim = min($paginaAtual * $porPagina, $totalTarefas);
                     <?php if ($i === $paginaAtual): ?>
                         <span class="paginacao-item ativo" aria-current="page"><?= $i ?></span>
                     <?php else: ?>
-                        <a class="paginacao-item" href="index.php?controller=tarefa&method=gestaoTarefa&pagina=<?= $i ?>&por_pagina=<?= $porPagina ?>"><?= $i ?></a>
+                        <a class="paginacao-item" href="<?= $url(['pagina' => $i]) ?>"><?= $i ?></a>
                     <?php endif; ?>
                 <?php endfor; ?>
 
                 <?php if ($paginaAtual < $totalPaginas): ?>
-                    <a class="paginacao-item" href="index.php?controller=tarefa&method=gestaoTarefa&pagina=<?= $paginaAtual + 1 ?>&por_pagina=<?= $porPagina ?>" aria-label="Próxima página">
+                    <a class="paginacao-item" href="<?= $url(['pagina' => $paginaAtual + 1]) ?>" aria-label="Próxima página">
                         <i class="bi bi-chevron-right"></i>
                     </a>
                 <?php else: ?>

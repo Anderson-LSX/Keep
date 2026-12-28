@@ -25,6 +25,12 @@ const BOTAO_FECHAR_MODAL = '<span onclick="fecharModal()" class="modal-fechar">X
  * (data-recarregar), recarrega a página para atualizar os dados.
  */
 function fecharModal() {
+  if (aplicandoTema) return; // não fecha enquanto o tema está sendo aplicado
+
+  // Se a troca de tema não foi confirmada, o dropdown volta ao tema atual
+  const selectTema = document.getElementById('tema');
+  if (selectTema) selectTema.value = selectTema.dataset.temaAtual;
+
   document.getElementById('overlay').classList.remove('aberto');
   if (document.querySelector('#modalContent [data-recarregar]')) {
     location.reload();
@@ -158,10 +164,105 @@ function verificarConfirmacaoApagarConta() {
   document.getElementById('btnConfirmarApagarConta').disabled = !palavraApagarContaConfere();
 }
 
-/** Redireciona para a rota de confirmação de exclusão de conta. */
+/** Envia a exclusão por POST; volta ao login se der certo ou mostra o erro no modal. */
 function confirmarApagarConta() {
   if (!palavraApagarContaConfere()) return;
-  window.location.href = 'index.php?controller=usuario&method=apagarContaConfirmada';
+
+  const botao = document.getElementById('btnConfirmarApagarConta');
+  const msg = document.getElementById('msgApagarConta');
+  botao.disabled = true; // evita envio duplicado
+  msg.classList.add('oculto');
+
+  const dados = new FormData();
+  dados.append('palavra', document.getElementById('confirmaApagarConta').value.trim());
+
+  fetch('index.php?controller=usuario&method=apagarContaConfirmada', {
+    method: 'POST',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    body: dados
+  })
+    .then(response => response.json())
+    .then(resposta => {
+      if (!resposta.ok) throw new Error(resposta.mensagem);
+      window.location.replace('index.php?controller=auth&method=login');
+    })
+    .catch(erro => {
+      msg.textContent = erro instanceof SyntaxError || erro instanceof TypeError
+        ? 'Não foi possível apagar a conta. Recarregue a página e tente novamente.'
+        : erro.message;
+      msg.classList.remove('oculto');
+      botao.disabled = false;
+    });
+}
+
+/* ==========================================================================
+   Modal de Troca de Tema
+   ========================================================================== */
+
+let aplicandoTema = false;
+
+/** Abre o modal que pergunta se o tema escolhido deve ser aplicado. */
+function abrirModalTema(tema) {
+  const overlay = document.getElementById('overlay');
+  overlay.classList.add('aberto');
+  const modal = document.getElementById('modalContent');
+  modal.innerHTML = '';
+
+  fetch('index.php?controller=definicoes&method=confirmarTema&tema=' + encodeURIComponent(tema), {
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  })
+    .then(response => response.text())
+    .then(html => { modal.innerHTML = html; })
+    .catch(() => { modal.innerHTML = BOTAO_FECHAR_MODAL + "<p class='msg-erro'>Erro ao carregar a confirmação.</p>"; });
+
+  overlay.onclick = function(e) { if (e.target === overlay) fecharModal(); };
+}
+
+/** Salva o tema, exibe um loading (mínimo de 1,5 s) e troca o href da folha de estilos. */
+function aplicarTema(tema) {
+  const modal = document.getElementById('modalContent');
+  aplicandoTema = true;
+  modal.innerHTML = "<div class='tema-carregando' role='status'><div class='spinner'></div><span>Aplicando tema...</span></div>";
+
+  const dados = new FormData();
+  dados.append('tema', tema);
+
+  const salvar = fetch('index.php?controller=definicoes&method=salvarTema', {
+    method: 'POST',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    body: dados
+  }).then(response => response.json());
+
+  const espera = new Promise(resolve => setTimeout(resolve, 1500)); // serviço simulado
+
+  Promise.all([salvar, espera])
+    .then(([resposta]) => {
+      if (!resposta.ok) throw new Error('Tema não salvo');
+
+      // Carrega o novo CSS antes de remover o antigo, para a página não piscar sem estilo
+      const atual = document.getElementById('folha-tema');
+      const nova = atual.cloneNode();
+      nova.href = 'public/css/' + resposta.arquivo;
+      nova.onload = () => {
+        atual.remove();
+        const temaAnterior = document.getElementById('tema').dataset.temaAtual;
+        document.getElementById('tema').dataset.temaAtual = tema;
+        aplicandoTema = false;
+        fecharModal();
+        // O Win-98 monta a aba "Zona de perigo" no servidor: ao entrar ou sair dele, recarrega
+        if (tema === 'win-98' || temaAnterior === 'win-98') window.location.reload();
+      };
+      nova.onerror = () => { nova.remove(); falhaTema(); };
+      atual.after(nova);
+    })
+    .catch(falhaTema);
+}
+
+/** Libera o modal e informa o erro. */
+function falhaTema() {
+  aplicandoTema = false;
+  document.getElementById('modalContent').innerHTML =
+    BOTAO_FECHAR_MODAL + "<p class='msg-erro'>Não foi possível aplicar o tema.</p>";
 }
 
 /* ==========================================================================
@@ -229,6 +330,10 @@ document.addEventListener('click', function(e) {
   const acaoEl = e.target.closest('[data-acao]');
   if (acaoEl) {
     const acao = acaoEl.dataset.acao;
+    if (acao === 'aplicar-tema') {
+      aplicarTema(acaoEl.dataset.tema);
+      return;
+    }
     if (acao === 'toggle-menu') {
       toggleMenu();
       return;
@@ -289,11 +394,19 @@ document.addEventListener("DOMContentLoaded", function() {
     alert("Sua sessão expirou por inatividade. Faça login novamente.");
   }
 
+  // Filtros de Minhas tarefas: ao escolher uma opção, a lista já é filtrada
+  document.querySelectorAll('.barra-filtros select').forEach(select => {
+    select.addEventListener('change', () => select.form.submit());
+  });
+
   const selectPorPagina = document.querySelector('[data-acao="mudar-por-pagina"]');
   if (selectPorPagina) {
     selectPorPagina.addEventListener('change', function() {
       const porPagina = encodeURIComponent(this.value);
-      window.location.href = 'index.php?controller=tarefa&method=gestaoTarefa&pagina=1&por_pagina=' + porPagina;
+      const url = new URL(window.location.href); // mantém filtros e ordenação
+      url.searchParams.set('pagina', 1);
+      url.searchParams.set('por_pagina', porPagina);
+      window.location.href = url;
     });
   }
 
@@ -402,10 +515,92 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
+  const btnSalvarSenha = document.getElementById('btnSalvarSenha');
+  if (btnSalvarSenha) {
+    const ids = ['senhaAtual', 'novaSenha', 'confirmarSenha'];
+    const campos = ids.map(id => document.getElementById(id));
+    const msgSenha = document.getElementById('msgSenha');
+
+    function mostrarMsgSenha(texto, sucesso) {
+      msgSenha.textContent = texto;
+      msgSenha.className = sucesso ? 'msg-sucesso msg-sucesso-form' : 'msg-erro msg-erro-form';
+    }
+
+    function salvarSenha() {
+      if (btnSalvarSenha.disabled) return;
+      btnSalvarSenha.disabled = true; // evita envio duplicado
+      msgSenha.classList.add('oculto');
+
+      const dados = new FormData();
+      campos.forEach(campo => dados.append(campo.id, campo.value));
+
+      fetch('index.php?controller=definicoes&method=salvarSenha', {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: dados
+      })
+        .then(response => response.json())
+        .then(resposta => {
+          mostrarMsgSenha(resposta.mensagem, resposta.ok);
+          if (resposta.ok) campos.forEach(campo => { campo.value = ''; });
+        })
+        .catch(() => mostrarMsgSenha('Não foi possível alterar a senha. Recarregue a página e tente novamente.', false))
+        .finally(() => { btnSalvarSenha.disabled = false; });
+    }
+
+    btnSalvarSenha.addEventListener('click', salvarSenha);
+    campos.forEach(campo => campo.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        salvarSenha();
+      }
+    }));
+  }
+
+  const selectTema = document.getElementById('tema');
+  if (selectTema) {
+    selectTema.addEventListener('change', function() {
+      abrirModalTema(this.value);
+    });
+  }
+
+  // Estoque de saudações baixo: pede o próximo lote em segundo plano
+  if (document.querySelector('[data-repor-saudacoes]')) {
+    fetch('index.php?controller=definicoes&method=reporSaudacoes', {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    }).catch(() => {});
+  }
+
   const toggleDinamica = document.getElementById('toggleSaudacaoDinamica');
   if (toggleDinamica) {
     toggleDinamica.addEventListener('change', function() {
-      console.log(this.checked ? 'Saudação dinâmica ativada' : 'Saudação dinâmica desativada');
+      const personalizada = document.getElementById('toggleSaudacaoPersonalizada');
+      const texto = document.getElementById('inputSaudacaoPersonalizada');
+      const msg = document.getElementById('msgSaudacao');
+      const mostrar = aviso => {
+        msg.textContent = aviso;
+        msg.classList.toggle('oculto', !aviso);
+      };
+
+      if (this.checked && personalizada) { // só uma saudação vale por vez
+        personalizada.checked = false;
+        texto.disabled = true;
+      }
+      mostrar(this.checked ? 'Carregando saudações...' : '');
+      this.disabled = true;
+
+      const dados = new FormData();
+      dados.append('ativa', this.checked ? '1' : '0');
+      fetch('index.php?controller=definicoes&method=salvarDinamica', {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: dados
+      })
+        .then(response => response.json())
+        .then(resposta => mostrar(resposta.mensagem))
+        .catch(() => mostrar('Não foi possível salvar. Recarregue a página e tente novamente.'))
+        .finally(() => { this.disabled = false; });
     });
   }
 
@@ -434,6 +629,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     togglePersonalizada.addEventListener('change', function() {
+      if (this.checked && toggleDinamica) toggleDinamica.checked = false;
       atualizarInputSaudacao();
       salvarSaudacaoPersonalizada();
     });

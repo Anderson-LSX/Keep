@@ -1,4 +1,7 @@
+<?php require_once __DIR__ . '/../partials/badges.php'; ?>
 <link rel="icon" type="image/png" href="public/img/favicon-2-do-it.png" />
+
+<?php if (!empty($dadosParaView['reporSaudacoes'])): ?><span class="oculto" data-repor-saudacoes></span><?php endif; ?>
 
 <!-- Card headers de boas-vindas -->
     <div class="card-headers">
@@ -35,10 +38,10 @@
         <p><?= $dadosParaView['tarefasAltaPrioridade'] ?? 0 ?></p>
     </div>
 
-    <!-- Card: Tarefas Pendentes -->
+    <!-- Card: Tarefas Canceladas -->
     <div class="card-views-home">
-        <span>Tarefas Pendentes</span>
-        <p><?= $dadosParaView['tarefasPendentes'] ?? 0 ?></p>
+        <span>Tarefas canceladas</span>
+        <p><?= $dadosParaView['tarefasCanceladas'] ?? 0 ?></p>
     </div>
 
     <!-- Card: Tarefas Atrasadas -->
@@ -53,7 +56,7 @@
     <div class="card">
     <div class="card-cabecalho">
         <div class="titulo-secao">Próximas tarefas</div>
-        <a href="#" class="link-ver-mais" data-sem-acao="1">ver mais</a>
+        <a href="index.php?controller=tarefa&method=gestaoTarefa&amp;status=pendente&amp;ordem=vencimento&amp;dir=asc" class="link-ver-mais">ver mais</a>
     </div>
     <hr><br>
     <?php if (!empty($dadosParaView['proximasTarefasTabela'])): ?>
@@ -70,10 +73,10 @@
                         <td><?= htmlspecialchars($tarefa['TASK_ID']) ?></td>
                         <td><?= htmlspecialchars($tarefa['TASK_TITULO']) ?></td>
                         <td><?= htmlspecialchars($tarefa['TASK_TIPOTAREFA']) ?></td>
-                        <td><?= htmlspecialchars($tarefa['TASK_PRIORIDADE']) ?></td>
+                        <td><?= badgePrioridade($tarefa['TASK_PRIORIDADE']) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($tarefa['TASK_DATAINICIO'])) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($tarefa['TASK_DATAFIM'])) ?></td>
-                        <td><?= htmlspecialchars($tarefa['TASK_STATUS']) ?></td>
+                        <td><?= badgeStatus($tarefa['TASK_STATUS']) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -85,7 +88,7 @@
     <div class="card">    
     <div class="card-cabecalho">
         <div class="titulo-secao">Tarefas em atraso</div>
-        <a href="#" class="link-ver-mais" data-sem-acao="1">ver mais</a>
+        <a href="index.php?controller=tarefa&method=gestaoTarefa&amp;status=atrasada&amp;ordem=vencimento&amp;dir=asc" class="link-ver-mais">ver mais</a>
     </div>
     <hr><br>
     <?php if (!empty($dadosParaView['tarefasAtrasadasTabela'])): ?>
@@ -101,10 +104,10 @@
                         <td><?= $t['TASK_ID'] ?></td>
                         <td><?= htmlspecialchars($t['TASK_TITULO']) ?></td>
                         <td><?= htmlspecialchars($t['TASK_TIPOTAREFA']) ?></td>
-                        <td><?= $t['TASK_PRIORIDADE'] ?></td>
+                        <td><?= badgePrioridade($t['TASK_PRIORIDADE']) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($t['TASK_DATAINICIO'])) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($t['TASK_DATAFIM'])) ?></td>
-                        <td><?= $t['TASK_STATUS'] ?></td>
+                        <td><?= badgeStatus($t['TASK_STATUS']) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -116,7 +119,7 @@
     <div class="card">
     <div class="card-cabecalho">
         <div class="titulo-secao">Todas as tarefas</div>
-        <a href="#" class="link-ver-mais" data-sem-acao="1">ver mais</a>
+        <a href="index.php?controller=tarefa&method=gestaoTarefa&amp;ordem=inicio&amp;dir=desc" class="link-ver-mais">ver mais</a>
     </div>
     <hr><br>
     <?php if (!empty($dadosParaView['todasTarefasTabela'])): ?>
@@ -132,10 +135,10 @@
                         <td><?= $t['TASK_ID'] ?></td>
                         <td><?= htmlspecialchars($t['TASK_TITULO']) ?></td>
                         <td><?= htmlspecialchars($t['TASK_TIPOTAREFA']) ?></td>
-                        <td><?= $t['TASK_PRIORIDADE'] ?></td>
+                        <td><?= badgePrioridade($t['TASK_PRIORIDADE']) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($t['TASK_DATAINICIO'])) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($t['TASK_DATAFIM'])) ?></td>
-                        <td><?= $t['TASK_STATUS'] ?></td>
+                        <td><?= badgeStatus($t['TASK_STATUS']) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -147,7 +150,7 @@
     <div class="card">
         <div class="card-cabecalho">
             <div class="titulo-secao">Últimas Tarefas realizadas</div>
-            <a href="#" class="link-ver-mais" data-sem-acao="1">ver mais</a>
+            <a href="index.php?controller=tarefa&method=gestaoTarefa&amp;status=conclu%C3%ADda&amp;ordem=realizacao&amp;dir=desc" class="link-ver-mais">ver mais</a>
         </div>
         <hr><br>
         <?php if (!empty($dadosParaView['ultimasTarefasRealizadasTabela'])): ?>
@@ -163,11 +166,11 @@
                         <td><?= $t['TASK_ID'] ?></td>
                         <td><?= htmlspecialchars($t['TASK_TITULO']) ?></td>
                         <td><?= htmlspecialchars($t['TASK_TIPOTAREFA']) ?></td>
-                        <td><?= $t['TASK_PRIORIDADE'] ?></td>
+                        <td><?= badgePrioridade($t['TASK_PRIORIDADE']) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($t['TASK_DATAINICIO'])) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($t['TASK_DATAFIM'])) ?></td>
                         <td><?= date('d/m/Y H:i', strtotime($t['TASK_DATAREALIZACAO'])) ?></td>
-                        <td><?= $t['TASK_STATUS'] ?></td>
+                        <td><?= badgeStatus($t['TASK_STATUS']) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
