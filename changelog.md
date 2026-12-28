@@ -1,5 +1,27 @@
 \# Changelog
 
+## [0.4.0] - 2026-12-28
+### Adicionado
+\* Menus:
+\* Versão inicial dos menus "Triturador de Papel" e "Meu Espaço".
+\* Temas Visuais:
+\* Suporte e alternância dinâmica a múltiplos temas visuais (incluindo Clear e Indigo).
+\* Páginas e Telas:
+\* Tela de Estatísticas com métricas simples e página de Termos de Uso.
+\* Filtros e Pesquisa:
+\* Barra de busca, filtros por status/prioridade, cabeçalhos de tabela clicáveis e paginação no gerenciamento de tarefas.
+\* Navegação:
+\* Botão "ver mais" nos cards da Dashboard (limitados a 5 itens) direcionando para a gestão filtrada.
+\*Componentes:
+\* Estrutura de partials (\`views/partials\`) e badges de status/prioridade reestilizadas.
+### Alterado / Concluído
+\* Conclusão das funcionalidades: Concluir tarefa, Cancelar tarefa e Apagar conta.
+\* Data padrão automática ao criar nova tarefa.
+### Corrigido
+\* Correções e validações nas telas de alterar senha, edição de tarefa, cadastro e perfil.
+\* Ajustes nos card views e exibição de status das tarefas pendentes e canceladas.
+
+
 ## [0.3.0] - 2026-12-16
 ### Adicionado
 \* Paginação na tela de gerenciamento de tarefas.
