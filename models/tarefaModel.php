@@ -84,7 +84,7 @@ class tarefaModel {
 
     // Monta o WHERE usado pela contagem e pela listagem
     private function montarFiltro(int $usu_id, array $filtros): array {
-        $where = ['USU_ID = :usu_id'];
+        $where = ['USU_ID = :usu_id', 'TASK_EXCLUIDA = 0'];
         $params = [':usu_id' => $usu_id];
 
         foreach (['status' => 'TASK_STATUS', 'prioridade' => 'TASK_PRIORIDADE', 'tipo' => 'TASK_TIPOTAREFA'] as $chave => $coluna) {
@@ -149,7 +149,7 @@ class tarefaModel {
     // Tipos já usados pelo usuário, para o filtro
     public function listarTiposPorUsuario(int $usu_id): array {
         try {
-            $stmt = $this->pdo->prepare("SELECT DISTINCT TASK_TIPOTAREFA FROM TAREFAS WHERE USU_ID = :usu_id ORDER BY TASK_TIPOTAREFA");
+            $stmt = $this->pdo->prepare("SELECT DISTINCT TASK_TIPOTAREFA FROM TAREFAS WHERE USU_ID = :usu_id AND TASK_EXCLUIDA = 0 ORDER BY TASK_TIPOTAREFA");
             $stmt->execute([':usu_id' => $usu_id]);
             return $stmt->fetchAll(PDO::FETCH_COLUMN);
         } catch (PDOException $e) {
@@ -241,7 +241,7 @@ public function atualizarTarefa(array $dados): array {
 
 public function apagarTarefa($taskId, $usu_id): array {
     try {
-        $sql = "DELETE FROM TAREFAS WHERE TASK_ID = :task_id AND USU_ID = :usu_id";
+        $sql = "UPDATE TAREFAS SET TASK_EXCLUIDA = 1, TASK_DATA_EXCLUSAO = NOW() WHERE TASK_ID = :task_id AND USU_ID = :usu_id AND TASK_EXCLUIDA = 0";
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindParam(':task_id', $taskId, PDO::PARAM_INT);
         $stmt->bindParam(':usu_id', $usu_id, PDO::PARAM_INT);
