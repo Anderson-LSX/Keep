@@ -198,6 +198,7 @@ class homeModel {
             )
             AND TASK_STATUS = 'PENDENTE'
             ORDER BY TASK_DATAFIM ASC
+            LIMIT 5
         ";
         $stmt = $conn->prepare($sql);
         $stmt->bind_param("s", $login);

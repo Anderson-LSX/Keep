@@ -27,6 +27,7 @@ $rotasLivres = [
     'auth/login',
     'auth/loginSubmit',
     'auth/cadastro',
+    'auth/termos',
     'auth/cadastroSubmit',
     'auth/esqueciSenha',
     'auth/validaDadosParaReset',

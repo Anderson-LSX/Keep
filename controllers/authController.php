@@ -220,6 +220,11 @@ class authController {
 }
 
 
+    // Página pública com os termos de uso
+    public function termos() {
+        return [];
+    }
+
     public function cadastroSubmit() {
         $nome = trim($_POST['nome'] ?? '');
         $apelido = trim($_POST['apelido'] ?? '');

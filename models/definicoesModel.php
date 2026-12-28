@@ -7,13 +7,15 @@ class definicoesModel {
         'default'    => 'style.css',
         'meia-noite' => 'style2.css',
         'navy-smoke' => 'style3.css',
-        'win-98'     => 'style4.css'
+        'win-98'     => 'style4.css',
+        'indigo-steel' => 'style5.css',
+        'clear'      => 'style6.css'
     ];
 
     // Nomes exibidos na tela (inclui os temas ainda sem CSS)
     public const ROTULOS = [
         'default'    => 'Default',
-        'indigo'     => 'Indigo',
+        'indigo-steel' => 'Indigo Steel',
         'clear'      => 'Clear',
         'meia-noite' => 'Meia-Noite',
         'navy-smoke' => 'Navy Smoke',

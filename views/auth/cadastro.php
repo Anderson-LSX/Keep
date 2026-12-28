@@ -129,7 +129,7 @@ $aceitaTermosChecked = $dadosParaView['aceitaTermosChecked'] ?? '';  // Estado d
                     <?= $aceitaTermosChecked ?>/>
                 <label for="aceita_termos">
                     Declaro que li e aceito os 
-                    <a href="#" target="_blank" rel="noopener noreferrer">termos</a> <!-- Link futuro -->
+                    <a href="index.php?controller=auth&amp;method=termos" target="_blank" rel="noopener noreferrer">termos</a>
                 </label>
 
                 <!-- Exibe mensagem de erro do checkbox, se existir -->
