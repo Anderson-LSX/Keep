@@ -60,10 +60,13 @@
             <div class="campo-form">
                 <label class="label-toggle">
                     <span class="label-toggle-texto">Saudação dinâmica     </span>
-                    <input type="checkbox" id="toggleSaudacaoDinamica" class="oculto">
+                    <input type="checkbox" id="toggleSaudacaoDinamica" class="oculto"<?= !empty($saudacaoDinamica) ? ' checked' : '' ?>>
                     <span class="switch"></span>
                 </label>
             </div>
+
+            <!-- Aviso da saudação dinâmica (preenchido pelo script.js) -->
+            <p id="msgSaudacao" class="msg-erro msg-erro-campo oculto" role="status"></p>
 
             <!-- Saudação personalizada -->
             <div class="campo-form-compacto">

@@ -1,6 +1,8 @@
 <?php require_once __DIR__ . '/../partials/badges.php'; ?>
 <link rel="icon" type="image/png" href="public/img/favicon-2-do-it.png" />
 
+<?php if (!empty($dadosParaView['reporSaudacoes'])): ?><span class="oculto" data-repor-saudacoes></span><?php endif; ?>
+
 <!-- Card headers de boas-vindas -->
     <div class="card-headers">
     <h1><?= htmlspecialchars($dadosParaView['saudacao'] ?? 'Bonjour') ?>, <?= htmlspecialchars($dadosParaView['nomeParaExibir']) ?>!</h1>

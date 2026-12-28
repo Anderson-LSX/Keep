@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../models/definicoesModel.php';
 require_once __DIR__ . '/../models/usuarioModel.php';
+require_once __DIR__ . '/../models/saudacaoModel.php';
 
 class definicoesController
 {
@@ -17,6 +18,7 @@ class definicoesController
         return [
             'saudacaoAtiva' => $saudacao['ativa'],
             'saudacaoTexto' => $saudacao['texto'],
+            'saudacaoDinamica' => $model->getSaudacaoDinamica($usuId),
             'temaAtivo' => $model->getTema($usuId),
             'temasDisponiveis' => array_keys(definicoesModel::TEMAS),
             'rotulosTema' => definicoesModel::ROTULOS
@@ -41,6 +43,55 @@ class definicoesController
         $ok = $model->salvarSaudacaoConfig($usuId, $ativa, $texto);
 
         echo json_encode(['ok' => $ok]);
+        exit;
+    }
+
+    // Liga/desliga a saudação dinâmica (fetch, POST). Ao ligar, já separa uma frase.
+    public function salvarDinamica()
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        $usuId = (int) ($_SESSION['usuario_id'] ?? 0);
+        if (!$usuId || $_SERVER['REQUEST_METHOD'] !== 'POST') {
+            echo json_encode(['ok' => false, 'mensagem' => 'Requisição inválida.']);
+            exit;
+        }
+
+        $ativa = ($_POST['ativa'] ?? '') === '1';
+        $ok = (new definicoesModel())->salvarSaudacaoDinamica($usuId, $ativa);
+        unset($_SESSION['saudacao_dinamica']);
+
+        $mensagem = '';
+        if ($ok && $ativa) {
+            $saudacoes = new saudacaoModel();
+            $frase = $saudacoes->usarFrase();
+            if ($frase === null) { // estoque vazio: busca o lote agora
+                $mensagem = $saudacoes->reporFrases() ?? '';
+                $frase = $saudacoes->usarFrase();
+            }
+            if ($frase !== null) {
+                $_SESSION['saudacao_dinamica'] = $frase;
+                $mensagem = '';
+            }
+        }
+
+        echo json_encode(['ok' => $ok, 'mensagem' => $mensagem]);
+        exit;
+    }
+
+    // Reabastece o estoque em segundo plano, sem atrasar o login nem a Home
+    public function reporSaudacoes()
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        $usuId = (int) ($_SESSION['usuario_id'] ?? 0);
+        session_write_close(); // libera a sessão para as outras telas enquanto o Gemini responde
+
+        if ($usuId && $_SERVER['REQUEST_METHOD'] === 'POST' && (new definicoesModel())->getSaudacaoDinamica($usuId)) {
+            $saudacoes = new saudacaoModel();
+            if ($saudacoes->precisaRepor()) {
+                $saudacoes->reporFrases();
+            }
+        }
+        echo json_encode(['ok' => true]);
         exit;
     }
 

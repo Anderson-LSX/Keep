@@ -49,6 +49,42 @@ class definicoesModel {
         if ($coluna && $coluna->num_rows === 0) {
             $conn->query("ALTER TABLE USUARIO_DEFINICOES ADD TEMA VARCHAR(20) NOT NULL DEFAULT 'default'");
         }
+
+        // Saudação dinâmica: nasce desligada
+        $coluna = $conn->query("SHOW COLUMNS FROM USUARIO_DEFINICOES LIKE 'SAUDACAO_DINAMICA_ATIVA'");
+        if ($coluna && $coluna->num_rows === 0) {
+            $conn->query("ALTER TABLE USUARIO_DEFINICOES ADD SAUDACAO_DINAMICA_ATIVA TINYINT(1) NOT NULL DEFAULT 0");
+        }
+    }
+
+    public function getSaudacaoDinamica($usuId) {
+        $conn = $this->conectar();
+        $stmt = $conn->prepare("SELECT SAUDACAO_DINAMICA_ATIVA FROM USUARIO_DEFINICOES WHERE USU_ID = ?");
+        $stmt->bind_param("i", $usuId);
+        $stmt->execute();
+        $stmt->bind_result($ativa);
+        $resultado = $stmt->fetch() && (bool) $ativa;
+        $stmt->close();
+        $conn->close();
+        return $resultado;
+    }
+
+    // Ligar a dinâmica desliga a personalizada: só uma vale por vez
+    public function salvarSaudacaoDinamica($usuId, $ativa) {
+        $ativaInt = $ativa ? 1 : 0;
+        $conn = $this->conectar();
+        $stmt = $conn->prepare(
+            "INSERT INTO USUARIO_DEFINICOES (USU_ID, SAUDACAO_DINAMICA_ATIVA)
+             VALUES (?, ?)
+             ON DUPLICATE KEY UPDATE
+                SAUDACAO_DINAMICA_ATIVA = VALUES(SAUDACAO_DINAMICA_ATIVA),
+                SAUDACAO_PERSONALIZADA_ATIVA = IF(VALUES(SAUDACAO_DINAMICA_ATIVA) = 1, 0, SAUDACAO_PERSONALIZADA_ATIVA)"
+        );
+        $stmt->bind_param("ii", $usuId, $ativaInt);
+        $ok = $stmt->execute();
+        $stmt->close();
+        $conn->close();
+        return $ok;
     }
 
     public function getTema($usuId) {
@@ -116,7 +152,8 @@ class definicoesModel {
              VALUES (?, ?, ?)
              ON DUPLICATE KEY UPDATE
                 SAUDACAO_PERSONALIZADA_ATIVA = VALUES(SAUDACAO_PERSONALIZADA_ATIVA),
-                SAUDACAO_PERSONALIZADA = VALUES(SAUDACAO_PERSONALIZADA)"
+                SAUDACAO_PERSONALIZADA = VALUES(SAUDACAO_PERSONALIZADA),
+                SAUDACAO_DINAMICA_ATIVA = IF(VALUES(SAUDACAO_PERSONALIZADA_ATIVA) = 1, 0, SAUDACAO_DINAMICA_ATIVA)"
         );
         $stmt->bind_param("iis", $usuId, $ativaInt, $textoLimpo);
         $ok = $stmt->execute();

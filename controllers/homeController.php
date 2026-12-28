@@ -2,6 +2,8 @@
 require_once 'models/homeModel.php';
 require_once 'models/definicoesModel.php';
 
+require_once __DIR__ . '/../models/saudacaoModel.php';
+
 class homeController {
     public function index() {
         
@@ -13,6 +15,17 @@ class homeController {
 
         // Busca valores numéricos (contagens)
         $saudacao = $definicoesModel->getSaudacaoParaHome($usuId);
+
+        // Saudação dinâmica: uma frase por login, guardada na sessão (nunca chama a IA aqui)
+        $reporSaudacoes = false;
+        if ($definicoesModel->getSaudacaoDinamica($usuId)) {
+            $saudacoes = new saudacaoModel();
+            if (empty($_SESSION['saudacao_dinamica'])) {
+                $_SESSION['saudacao_dinamica'] = $saudacoes->usarFrase();
+            }
+            $saudacao = $_SESSION['saudacao_dinamica'] ?? 'Bonjour';
+            $reporSaudacoes = $saudacoes->precisaRepor();
+        }
         $nomeParaExibir = $model->getNomeParaExibir($login);
         $proximasTarefasQtd = $model->getQtdProximasTarefas($login);
         $qtdConcluidasUlt30Dias = $model->getQtdConcluidasUlt30Dias($login);
@@ -30,6 +43,7 @@ class homeController {
         // Monta array para passar à view
         $dadosParaView = [
             'saudacao' => $saudacao,
+            'reporSaudacoes' => $reporSaudacoes,
             'nomeParaExibir' => $nomeParaExibir,
             'proximasTarefasQtd' => $proximasTarefasQtd,
             'qtdConcluidasUlt30Dias' => $qtdConcluidasUlt30Dias,

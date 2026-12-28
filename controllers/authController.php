@@ -73,6 +73,7 @@ class authController {
             $_SESSION['usuario_logado'] = $login;
             $_SESSION['usuario_nome'] = $usuario['usu_nome'];
             $_SESSION['usuario_id'] = $usuario['usu_id'];
+            unset($_SESSION['saudacao_dinamica']); // nova saudação a cada login
             $_SESSION['LAST_ACTIVITY'] = time();
 
             // Flag para mostrar o skeleton (carregamento simulado) apenas após login

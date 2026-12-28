@@ -564,10 +564,43 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
+  // Estoque de saudações baixo: pede o próximo lote em segundo plano
+  if (document.querySelector('[data-repor-saudacoes]')) {
+    fetch('index.php?controller=definicoes&method=reporSaudacoes', {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    }).catch(() => {});
+  }
+
   const toggleDinamica = document.getElementById('toggleSaudacaoDinamica');
   if (toggleDinamica) {
     toggleDinamica.addEventListener('change', function() {
-      console.log(this.checked ? 'Saudação dinâmica ativada' : 'Saudação dinâmica desativada');
+      const personalizada = document.getElementById('toggleSaudacaoPersonalizada');
+      const texto = document.getElementById('inputSaudacaoPersonalizada');
+      const msg = document.getElementById('msgSaudacao');
+      const mostrar = aviso => {
+        msg.textContent = aviso;
+        msg.classList.toggle('oculto', !aviso);
+      };
+
+      if (this.checked && personalizada) { // só uma saudação vale por vez
+        personalizada.checked = false;
+        texto.disabled = true;
+      }
+      mostrar(this.checked ? 'Carregando saudações...' : '');
+      this.disabled = true;
+
+      const dados = new FormData();
+      dados.append('ativa', this.checked ? '1' : '0');
+      fetch('index.php?controller=definicoes&method=salvarDinamica', {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: dados
+      })
+        .then(response => response.json())
+        .then(resposta => mostrar(resposta.mensagem))
+        .catch(() => mostrar('Não foi possível salvar. Recarregue a página e tente novamente.'))
+        .finally(() => { this.disabled = false; });
     });
   }
 
@@ -596,6 +629,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     togglePersonalizada.addEventListener('change', function() {
+      if (this.checked && toggleDinamica) toggleDinamica.checked = false;
       atualizarInputSaudacao();
       salvarSaudacaoPersonalizada();
     });
