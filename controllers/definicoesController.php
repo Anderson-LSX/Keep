@@ -62,15 +62,24 @@ class definicoesController
 
         $mensagem = '';
         if ($ok && $ativa) {
+            // Religou em menos de 10 s: não chama a API, só usa o estoque do banco e avisa
+            $repetido = time() - ($_SESSION['saudacao_acionada'] ?? 0) < 10;
+            if (!$repetido) {
+                $_SESSION['saudacao_acionada'] = time();
+            }
+
             $saudacoes = new saudacaoModel();
             $frase = $saudacoes->usarFrase();
-            if ($frase === null) { // estoque vazio: busca o lote agora
+            if ($frase === null && !$repetido) { // estoque vazio: busca o lote agora
                 $mensagem = $saudacoes->reporFrases() ?? '';
                 $frase = $saudacoes->usarFrase();
             }
             if ($frase !== null) {
                 $_SESSION['saudacao_dinamica'] = $frase;
                 $mensagem = '';
+            }
+            if ($repetido) {
+                $mensagem = 'A saudação dinâmica já está ativa na Home.';
             }
         }
 

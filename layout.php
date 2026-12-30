@@ -9,7 +9,6 @@
     
         <!-- Link único para CSS -->
         <link rel="stylesheet" href="public/css/<?= htmlspecialchars($arquivoCss ?? 'style.css') ?>" id="folha-tema" />
-        <link rel="stylesheet" href="public/css/espaco_triturador.css" />
         <!-- Icones menu -->
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
 
@@ -253,6 +252,9 @@
         </footer>
 
         <!-- Modal -->
+        <!-- Área dos toasts (preenchida pelo script.js) -->
+        <div id="toasts" class="toasts" aria-live="polite"></div>
+
         <div id="overlay">
             <div id="modalContent">
         <!-- Conteúdo da view será injetado aqui -->

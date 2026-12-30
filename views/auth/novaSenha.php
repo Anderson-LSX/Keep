@@ -14,7 +14,7 @@
         <h2 class="card-login-subtitulo">Passo 2 de 2:<br> Digite sua nova senha</h2>
 
         <?php if (!empty($erro)): ?>
-            <p class="msg-erro msg-erro-form" role="alert"><?= htmlspecialchars($erro) ?></p>
+            <span data-toast="erro" hidden><?= htmlspecialchars($erro) ?></span>
         <?php endif; ?>
 
         <!-- Formulário de redefinição -->

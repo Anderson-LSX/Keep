@@ -17,7 +17,7 @@
 <div class="card">
 
     <?php if (!empty($dadosParaView['erro'])): ?>
-        <p class="msg-erro msg-erro-form" role="alert"><?= htmlspecialchars($dadosParaView['erro']) ?></p>
+        <span data-toast="erro" hidden><?= htmlspecialchars($dadosParaView['erro']) ?></span>
     <?php endif; ?>
 
     <form action="index.php?controller=usuario&method=salvarEdicao" method="POST">

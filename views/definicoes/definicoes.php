@@ -65,8 +65,6 @@
                 </label>
             </div>
 
-            <!-- Aviso da saudação dinâmica (preenchido pelo script.js) -->
-            <p id="msgSaudacao" class="msg-erro msg-erro-campo oculto" role="status"></p>
 
             <!-- Saudação personalizada -->
             <div class="campo-form-compacto">
@@ -90,8 +88,6 @@
         <section id="senha" class="card card-definicoes oculto">
             <h2 class="titulo-secao">Alterar Senha</h2>
 
-            <!-- Resultado do envio (preenchido pelo script.js) -->
-            <p id="msgSenha" class="msg-erro msg-erro-form oculto" role="alert"></p>
 
             <!-- Campo: Senha atual -->
             <div class="campo-form-medio">

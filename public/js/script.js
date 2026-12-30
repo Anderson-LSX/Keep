@@ -4,6 +4,10 @@
    ÍNDICE:
    01. Modais de Tarefas (abrir, ver, editar, apagar)
    02. Modal de Exclusão de Conta
+   Toasts (retorno das ações)
+   Confirmação de formulários (Meu espaço, Triturador)
+   Visualizador de fotos (Meu espaço)
+   Board de tarefas (Meu board)
    03. Menu Lateral & Navegação
    04. Delegação Global de Eventos (input, click, submit)
    05. Inicialização da Página (DOMContentLoaded)
@@ -124,7 +128,7 @@ function confirmarApagar(taskId) {
   })
     .then(response => response.text())
     .then(html => { modal.innerHTML = html; })
-    .catch(() => { modal.innerHTML = "<p class='msg-erro'>Erro ao apagar tarefa.</p>"; });
+    .catch(() => { fecharModal(); mostrarToast('Erro ao apagar tarefa.', 'erro'); });
 }
 
 /* ==========================================================================
@@ -164,14 +168,12 @@ function verificarConfirmacaoApagarConta() {
   document.getElementById('btnConfirmarApagarConta').disabled = !palavraApagarContaConfere();
 }
 
-/** Envia a exclusão por POST; volta ao login se der certo ou mostra o erro no modal. */
+/** Envia a exclusão por POST; volta ao login se der certo ou mostra o erro em toast. */
 function confirmarApagarConta() {
   if (!palavraApagarContaConfere()) return;
 
   const botao = document.getElementById('btnConfirmarApagarConta');
-  const msg = document.getElementById('msgApagarConta');
   botao.disabled = true; // evita envio duplicado
-  msg.classList.add('oculto');
 
   const dados = new FormData();
   dados.append('palavra', document.getElementById('confirmaApagarConta').value.trim());
@@ -187,10 +189,9 @@ function confirmarApagarConta() {
       window.location.replace('index.php?controller=auth&method=login');
     })
     .catch(erro => {
-      msg.textContent = erro instanceof SyntaxError || erro instanceof TypeError
+      mostrarToast(erro instanceof SyntaxError || erro instanceof TypeError
         ? 'Não foi possível apagar a conta. Recarregue a página e tente novamente.'
-        : erro.message;
-      msg.classList.remove('oculto');
+        : erro.message, 'erro');
       botao.disabled = false;
     });
 }
@@ -258,12 +259,238 @@ function aplicarTema(tema) {
     .catch(falhaTema);
 }
 
-/** Libera o modal e informa o erro. */
+/** Libera o modal, fecha-o e informa o erro. */
 function falhaTema() {
   aplicandoTema = false;
-  document.getElementById('modalContent').innerHTML =
-    BOTAO_FECHAR_MODAL + "<p class='msg-erro'>Não foi possível aplicar o tema.</p>";
+  fecharModal();
+  mostrarToast('Não foi possível aplicar o tema.', 'erro');
 }
+
+/* ==========================================================================
+   Toasts (retorno das ações)
+   ========================================================================== */
+
+const ICONES_TOAST = {
+  sucesso: 'bi-check-circle',
+  erro: 'bi-x-circle',
+  aviso: 'bi-exclamation-triangle-fill',
+  info: 'bi-info-circle-fill'
+};
+
+/** Mostra um toast no topo. Erro fica até ser fechado; os demais somem quando a barra termina. */
+function mostrarToast(texto, tipo = 'sucesso') {
+  const area = document.getElementById('toasts');
+  if (!area || !texto) return null;
+
+  const toast = document.createElement('div');
+  toast.className = 'toast toast-' + tipo;
+  toast.setAttribute('role', tipo === 'erro' ? 'alert' : 'status');
+  toast.innerHTML = '<span class="toast-icone"><i class="bi ' + ICONES_TOAST[tipo] + '"></i></span>' +
+    '<span class="toast-texto"></span>' +
+    '<button type="button" class="toast-fechar" aria-label="Fechar aviso">&times;</button>';
+  toast.querySelector('.toast-texto').textContent = texto;
+  toast.querySelector('.toast-fechar').addEventListener('click', () => toast.remove());
+
+  if (tipo !== 'erro') {
+    const barra = document.createElement('span');
+    barra.className = 'toast-barra';
+    barra.addEventListener('animationend', () => toast.remove());
+    toast.appendChild(barra);
+  }
+
+  area.appendChild(toast);
+  return toast;
+}
+
+/** Transforma em toast os avisos que as views entregam em elementos [data-toast]. */
+function processarToasts(raiz) {
+  raiz.querySelectorAll('[data-toast]').forEach(aviso => {
+    const { toast, recarregar, fechaModal } = aviso.dataset;
+    const texto = aviso.textContent.trim();
+    aviso.remove();
+
+    if (recarregar) { // a página será atualizada: o toast aparece depois
+      sessionStorage.setItem('toast', JSON.stringify({ texto, tipo: toast }));
+      location.reload();
+      return;
+    }
+    if (fechaModal) fecharModal();
+    mostrarToast(texto, toast);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const guardado = sessionStorage.getItem('toast');
+  if (guardado) {
+    sessionStorage.removeItem('toast');
+    const { texto, tipo } = JSON.parse(guardado);
+    mostrarToast(texto, tipo);
+  }
+  processarToasts(document.body);
+
+  // Respostas carregadas dentro do modal também podem trazer avisos
+  const modal = document.getElementById('modalContent');
+  if (modal) new MutationObserver(() => processarToasts(modal)).observe(modal, { childList: true });
+});
+
+/* ==========================================================================
+   Confirmação de formulários (Meu espaço, Triturador)
+   ========================================================================== */
+
+/** Formulário que aguarda a resposta do modal de confirmação. */
+let formPendente = null;
+
+/** Abre o modal com o conteúdo do <template> indicado em data-confirmar. */
+function abrirModalConfirmacao(form) {
+  const molde = document.getElementById(form.dataset.confirmar);
+  if (!molde) return;
+  formPendente = form;
+
+  const overlay = document.getElementById('overlay');
+  document.getElementById('modalContent').replaceChildren(molde.content.cloneNode(true));
+  overlay.classList.add('aberto');
+  overlay.onclick = function(e) { if (e.target === overlay) fecharModal(); };
+}
+
+/** Envia o formulário confirmado. form.submit() não dispara o evento submit de novo. */
+function confirmarEnvio(botao) {
+  if (!formPendente) return;
+  botao.disabled = true; // evita envio duplicado
+  formPendente.submit();
+}
+
+/* ==========================================================================
+   Visualizador de fotos (Meu espaço)
+   ========================================================================== */
+
+let indiceFoto = 0;
+
+/** Fotos do álbum aberto, lidas das miniaturas da página. */
+function fotosDoAlbum() {
+  return Array.from(document.querySelectorAll('[data-acao="abrir-foto"]'));
+}
+
+/** Preenche o modal com a foto da posição indicada (a lista é circular). */
+function mostrarFoto(indice) {
+  const fotos = fotosDoAlbum();
+  if (!fotos.length) return;
+  indiceFoto = (indice + fotos.length) % fotos.length;
+
+  const foto = fotos[indiceFoto];
+  const imagem = document.getElementById('foto-imagem');
+  imagem.src = foto.querySelector('img').src;
+  imagem.alt = foto.dataset.titulo;
+  document.getElementById('foto-titulo').textContent = foto.dataset.titulo;
+  document.getElementById('foto-contador').textContent = (indiceFoto + 1) + ' / ' + fotos.length;
+}
+
+/** Abre o modal do site com a foto escolhida. */
+function abrirModalFoto(indice) {
+  const overlay = document.getElementById('overlay');
+  const molde = document.getElementById('modal-foto');
+  document.getElementById('modalContent').replaceChildren(molde.content.cloneNode(true));
+  overlay.classList.add('aberto');
+  overlay.onclick = function(e) { if (e.target === overlay) fecharModal(); };
+  mostrarFoto(indice);
+}
+
+// Teclado com a foto aberta: Esc fecha, setas trocam de foto
+document.addEventListener('keydown', function(e) {
+  if (!document.querySelector('#overlay.aberto .modal-foto')) return;
+  if (e.key === 'Escape') fecharModal();
+  if (e.key === 'ArrowLeft') mostrarFoto(indiceFoto - 1);
+  if (e.key === 'ArrowRight') mostrarFoto(indiceFoto + 1);
+});
+
+/* ==========================================================================
+   Board de tarefas (Minhas tarefas > Meu board)
+   ========================================================================== */
+
+/** Card que está sendo arrastado. */
+let cardArrastado = null;
+
+/** Coluna que aceita o card arrastado, a partir do elemento sob o ponteiro. */
+function colunaDestino(elemento) {
+  const coluna = elemento.closest ? elemento.closest('.board-coluna[data-status]') : null;
+  return coluna && !coluna.contains(cardArrastado) ? coluna : null;
+}
+
+function atualizarTotaisBoard() {
+  document.querySelectorAll('.board-coluna').forEach(coluna => {
+    coluna.querySelector('.board-total').textContent = coluna.querySelectorAll('.board-card').length;
+  });
+}
+
+function limparDestaqueBoard() {
+  document.querySelectorAll('.board-coluna.destino').forEach(c => c.classList.remove('destino'));
+}
+
+/** Move o card na tela e grava o novo status; se falhar, o card volta para onde estava. */
+function moverCard(card, coluna) {
+  const origem = card.parentElement;
+  coluna.querySelector('.board-lista').appendChild(card);
+  atualizarTotaisBoard();
+  card.draggable = false; // evita mover de novo antes da resposta
+
+  const dados = new FormData();
+  dados.append('task_id', card.dataset.taskId);
+  dados.append('status', coluna.dataset.status);
+
+  fetch('index.php?controller=tarefa&method=atualizarStatus', {
+    method: 'POST',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    body: dados
+  })
+    .then(response => response.text())
+    .then(texto => {
+      let resposta;
+      try {
+        resposta = JSON.parse(texto);
+      } catch (erro) {
+        // Resposta que não é JSON (ex.: aviso ou erro do PHP): mostra o começo dela
+        const limpo = new DOMParser().parseFromString(texto, 'text/html').body.textContent.trim();
+        throw new Error('Resposta inesperada do servidor: ' + limpo.slice(0, 200));
+      }
+      if (!resposta.ok) throw new Error(resposta.mensagem);
+    })
+    .catch(erro => {
+      origem.appendChild(card);
+      atualizarTotaisBoard();
+      mostrarToast('Não foi possível mudar o status. ' + erro.message, 'erro');
+    })
+    .finally(() => { card.draggable = true; });
+}
+
+document.addEventListener('dragstart', function(e) {
+  cardArrastado = e.target.closest ? e.target.closest('.board-card') : null;
+  if (!cardArrastado) return;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', cardArrastado.dataset.taskId);
+  cardArrastado.classList.add('arrastando');
+});
+
+document.addEventListener('dragover', function(e) {
+  if (!cardArrastado) return;
+  const coluna = colunaDestino(e.target);
+  limparDestaqueBoard();
+  if (!coluna) return;
+  e.preventDefault(); // libera o "soltar"
+  coluna.classList.add('destino');
+});
+
+document.addEventListener('drop', function(e) {
+  if (!cardArrastado) return;
+  const coluna = colunaDestino(e.target);
+  if (!coluna) return;
+  e.preventDefault();
+  moverCard(cardArrastado, coluna);
+});
+
+document.addEventListener('dragend', function() {
+  if (cardArrastado) cardArrastado.classList.remove('arrastando');
+  cardArrastado = null;
+  limparDestaqueBoard();
+});
 
 /* ==========================================================================
    03. Menu Lateral & Navegação
@@ -334,6 +561,26 @@ document.addEventListener('click', function(e) {
       aplicarTema(acaoEl.dataset.tema);
       return;
     }
+    if (acao === 'confirmar-envio') {
+      confirmarEnvio(acaoEl);
+      return;
+    }
+    if (acao === 'abrir-foto') {
+      abrirModalFoto(Number(acaoEl.dataset.indice));
+      return;
+    }
+    if (acao === 'foto-anterior') {
+      mostrarFoto(indiceFoto - 1);
+      return;
+    }
+    if (acao === 'foto-proxima') {
+      mostrarFoto(indiceFoto + 1);
+      return;
+    }
+    if (acao === 'alternar-renomear-album') {
+      document.getElementById('form-renomear-album').classList.toggle('oculto');
+      return;
+    }
     if (acao === 'toggle-menu') {
       toggleMenu();
       return;
@@ -369,6 +616,12 @@ document.addEventListener('click', function(e) {
 /** Envio dos formulários dentro de modais (Nova tarefa, Editar tarefa) via fetch. */
 document.addEventListener('submit', function(e) {
   const form = e.target;
+  // Ações que pedem confirmação abrem o modal antes do envio
+  if (form.dataset.confirmar) {
+    e.preventDefault();
+    abrirModalConfirmacao(form);
+    return;
+  }
   if (!form.closest('#modalContent')) return;
   e.preventDefault();
 
@@ -381,7 +634,7 @@ document.addEventListener('submit', function(e) {
   })
     .then(response => response.text())
     .then(html => { modal.innerHTML = BOTAO_FECHAR_MODAL + html; })
-    .catch(() => { modal.insertAdjacentHTML('beforeend', "<p class='msg-erro'>Erro ao enviar o formulário.</p>"); });
+    .catch(() => mostrarToast('Erro ao enviar o formulário.', 'erro'));
 });
 
 /* ==========================================================================
@@ -519,17 +772,10 @@ document.addEventListener("DOMContentLoaded", function() {
   if (btnSalvarSenha) {
     const ids = ['senhaAtual', 'novaSenha', 'confirmarSenha'];
     const campos = ids.map(id => document.getElementById(id));
-    const msgSenha = document.getElementById('msgSenha');
-
-    function mostrarMsgSenha(texto, sucesso) {
-      msgSenha.textContent = texto;
-      msgSenha.className = sucesso ? 'msg-sucesso msg-sucesso-form' : 'msg-erro msg-erro-form';
-    }
 
     function salvarSenha() {
       if (btnSalvarSenha.disabled) return;
       btnSalvarSenha.disabled = true; // evita envio duplicado
-      msgSenha.classList.add('oculto');
 
       const dados = new FormData();
       campos.forEach(campo => dados.append(campo.id, campo.value));
@@ -541,10 +787,10 @@ document.addEventListener("DOMContentLoaded", function() {
       })
         .then(response => response.json())
         .then(resposta => {
-          mostrarMsgSenha(resposta.mensagem, resposta.ok);
+          mostrarToast(resposta.mensagem, resposta.ok ? 'sucesso' : 'erro');
           if (resposta.ok) campos.forEach(campo => { campo.value = ''; });
         })
-        .catch(() => mostrarMsgSenha('Não foi possível alterar a senha. Recarregue a página e tente novamente.', false))
+        .catch(() => mostrarToast('Não foi possível alterar a senha. Recarregue a página e tente novamente.', 'erro'))
         .finally(() => { btnSalvarSenha.disabled = false; });
     }
 
@@ -577,18 +823,12 @@ document.addEventListener("DOMContentLoaded", function() {
     toggleDinamica.addEventListener('change', function() {
       const personalizada = document.getElementById('toggleSaudacaoPersonalizada');
       const texto = document.getElementById('inputSaudacaoPersonalizada');
-      const msg = document.getElementById('msgSaudacao');
-      const mostrar = aviso => {
-        msg.textContent = aviso;
-        msg.classList.toggle('oculto', !aviso);
-      };
 
       if (this.checked && personalizada) { // só uma saudação vale por vez
         personalizada.checked = false;
         texto.disabled = true;
       }
-      mostrar(this.checked ? 'Carregando saudações...' : '');
-      this.disabled = true;
+      const carregando = this.checked ? mostrarToast('Carregando saudações...', 'info') : null;
 
       const dados = new FormData();
       dados.append('ativa', this.checked ? '1' : '0');
@@ -598,9 +838,11 @@ document.addEventListener("DOMContentLoaded", function() {
         body: dados
       })
         .then(response => response.json())
-        .then(resposta => mostrar(resposta.mensagem))
-        .catch(() => mostrar('Não foi possível salvar. Recarregue a página e tente novamente.'))
-        .finally(() => { this.disabled = false; });
+        .then(resposta => {
+          if (carregando && resposta.mensagem) carregando.remove(); // o aviso substitui o "Carregando"
+          mostrarToast(resposta.mensagem, resposta.ok ? 'aviso' : 'erro');
+        })
+        .catch(() => mostrarToast('Não foi possível salvar. Recarregue a página e tente novamente.', 'erro'));
     });
   }
 

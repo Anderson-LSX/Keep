@@ -5,9 +5,7 @@
 
 <!-- Exibe mensagem de erro de login caso exista -->
 <?php if (!empty($erro_login)): ?>
-    <div class="msg-erro msg-erro-topo">
-        &#9888; <?= htmlspecialchars($erro_login) ?>
-    </div>
+    <span data-toast="erro" hidden><?= htmlspecialchars($erro_login) ?></span>
 <?php endif; ?>
 
 <!-- Card principal do formulário de login -->

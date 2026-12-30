@@ -24,6 +24,9 @@
    17. Páginas: Gestão de Tarefas
    18. Páginas: Definições
    19. Componentes: Aplicação de Tema (loading)
+   19c. Páginas: Meu Espaço & Triturador de Papel
+   19d. Páginas: Minhas Tarefas (abas e board)
+   19e. Componentes: Toasts
    ========================================================================== */
 /* ==========================================================================
    01. Design Tokens (:root)
@@ -1712,6 +1715,110 @@ input[type="checkbox"]:checked + .switch::before {
 .badge-prio-indigo::before { --ponto: var(--badge-ponto-indigo); }
 .badge-prio-roxo::before { --ponto: var(--badge-ponto-roxo); }
 .badge-prio-rosa::before { --ponto: var(--badge-ponto-rosa); }
+
+/* ==========================================================================
+   19c. Páginas: Meu Espaço & Triturador de Papel
+   ========================================================================== */
+/* Estado vazio */
+.estado-vazio { text-align: center; }
+.estado-vazio i { font-size: 2.5rem; display: block; margin-bottom: 10px; color: var(--cor-primaria-suave); }
+
+/* Formulários em linha (reaproveitam .barra-filtros do tema) */
+.barra-filtros.oculto { display: none; }
+.espaco-renomear { margin-top: 16px; }
+
+/* Triturador */
+.triturador-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.triturador-toolbar .barra-filtros { flex: 1; margin-bottom: 0; }
+.triturador-lista { display: flex; flex-direction: column; }
+.triturador-item { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 0; border-bottom: 1px solid var(--cor-fundo-ativo); }
+.triturador-item:last-child { border-bottom: none; }
+.triturador-item-info { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 240px; }
+.triturador-icone { width: 52px; height: 52px; border-radius: 8px; background: var(--cor-fundo-suave); color: var(--cor-primaria); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; font-size: 1.4rem; }
+.triturador-thumb { width: 100%; height: 100%; object-fit: cover; }
+.triturador-titulo-linha { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.triturador-desc { margin: 4px 0; font-size: 14px; }
+.triturador-meta { font-size: 13px; color: var(--cor-primaria-suave); }
+.triturador-acoes { display: flex; gap: 8px; }
+
+/* Meu Espaço */
+.espaco-album-header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.espaco-grid-albuns { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.espaco-grid-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.espaco-album-card, .espaco-foto-card { overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--cor-fundo-ativo); border-radius: 12px; }
+.espaco-album-card { text-decoration: none; color: inherit; transition: transform 0.15s; }
+.espaco-album-card:hover { transform: translateY(-2px); }
+.espaco-album-capa { width: 100%; height: 160px; background: var(--cor-fundo-suave); overflow: hidden; }
+.espaco-album-capa img { width: 100%; height: 100%; object-fit: cover; }
+.espaco-album-sem-capa { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: var(--cor-primaria-clara); }
+.espaco-album-info { padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+.espaco-album-info span { font-size: 13px; color: var(--cor-primaria-suave); }
+.espaco-foto-link, .espaco-foto-link:hover:not(:disabled), .espaco-foto-link:active:not(:disabled) { display: block; width: 100%; height: 180px; overflow: hidden; background: var(--cor-fundo-suave); border: none; border-radius: 0; padding: 0; cursor: pointer; }
+.espaco-foto-link img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s; }
+.espaco-foto-link:hover img { transform: scale(1.03); }
+.espaco-foto-rodape { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.espaco-foto-titulo { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Visualizador de fotos: usa o modal do site, centralizado e mais largo */
+#overlay:has(.modal-foto) #modalContent { position: relative; top: auto; left: auto; width: min(860px, 92vw); max-width: none; box-sizing: border-box; }
+.modal-foto h2 { margin-top: 0; padding-right: 30px; overflow-wrap: anywhere; }
+.modal-foto img { display: block; width: 100%; height: min(60vh, 560px); object-fit: contain; border-radius: 8px; background: var(--cor-fundo-suave); }
+.modal-foto-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
+
+/* ==========================================================================
+   19d. Páginas: Minhas Tarefas (abas e board)
+   ========================================================================== */
+
+/* Abas acima do card: a selecionada encosta nele, a outra fica solta */
+.abas-visao { display: flex; align-items: flex-end; gap: 6px; margin: 0 var(--margem-dir, 220px) 0 var(--margem-esq, 250px); padding-left: 24px; position: relative; z-index: 1; }
+.aba-visao { padding: 10px 20px; margin-bottom: 8px; border: 1px solid var(--cor-fundo-ativo); border-radius: 12px; background: var(--cor-fundo-suave); color: var(--cor-primaria-suave); font-weight: bold; font-size: 14px; text-decoration: none; }
+.aba-visao:hover { color: var(--cor-primaria); }
+.aba-visao.ativa { margin-bottom: -1px; padding-bottom: 14px; border-radius: 12px 12px 0 0; border-bottom-color: var(--cor-superficie); background: var(--cor-superficie); color: var(--cor-primaria); }
+
+/* Board (kanban) */
+.board { display: grid; grid-template-columns: repeat(4, minmax(210px, 1fr)); gap: 14px; overflow-x: auto; }
+.board-coluna { display: flex; flex-direction: column; padding: 12px; border: 2px dashed transparent; border-radius: 14px; background: var(--cor-fundo-suave); }
+.board-coluna.destino { border-color: var(--cor-primaria); }
+.board-titulo { display: flex; justify-content: space-between; margin: 0 0 10px; font-size: 16px; }
+.board-aviso { margin: -6px 0 10px; font-size: 12px; color: var(--cor-primaria-suave); }
+.board-lista { display: flex; flex-direction: column; gap: 10px; min-height: 80px; flex: 1; }
+.board-card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--cor-fundo-ativo); border-radius: 12px; background: var(--cor-superficie); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); cursor: grab; overflow-wrap: anywhere; font-size: 14px; }
+.board-card.arrastando { opacity: 0.5; }
+.board-info { font-size: 13px; color: var(--cor-primaria-suave); }
+.board-rodape { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+
+/* ==========================================================================
+   19e. Componentes: Toasts
+   ========================================================================== */
+.toasts { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 10000; display: flex; flex-direction: column; gap: 14px; width: min(440px, calc(100vw - 32px)); pointer-events: none; }
+.toast { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; padding: 14px 18px; border: 1px solid; border-radius: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15); font-size: 16px; pointer-events: auto; }
+.toast-icone { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 8px; color: #fff; font-size: 20px; }
+.toast-texto { flex: 1; overflow-wrap: anywhere; }
+#toasts .toast-fechar, #toasts .toast-fechar:hover:not(:disabled), #toasts .toast-fechar:active:not(:disabled) { width: auto; margin: 0; padding: 0 4px; background: none; border: 0; box-shadow: none; color: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+.toast-barra { position: absolute; left: 0; bottom: 0; width: 100%; height: 4px; background: linear-gradient(90deg, transparent, currentColor); opacity: 0.45; transform-origin: left; animation: toast-tempo 4s linear forwards; }
+.toast:hover .toast-barra { animation-play-state: paused; }
+.toast-aviso .toast-barra { animation-duration: 6s; }
+.toast-sucesso { background: #eaf6ec; border-color: #8fd3a0; color: #2e9e4f; }
+.toast-erro { background: #fdecea; border-color: #f0a59a; color: #d9442b; }
+.toast-aviso { background: #fff5e6; border-color: #f5cc85; color: #c97a00; }
+.toast-info { background: #e8f1fc; border-color: #9cc3f2; color: #0a66d6; }
+.toast-sucesso .toast-icone { background: #3bb75e; }
+.toast-erro .toast-icone { background: #e8492e; }
+.toast-aviso .toast-icone { background: #f09300; }
+.toast-info .toast-icone { background: #0a6fe0; }
+@keyframes toast-tempo { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* Prioridade nos modais: a mesma badge da tabela, clicável */
+.semaforo { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 16px; }
+.semaforo label { position: relative; display: inline-flex; margin: 0; font-weight: normal; cursor: pointer; }
+.semaforo input { position: absolute; opacity: 0; pointer-events: none; }
+.semaforo .badge { transition: transform 0.15s, box-shadow 0.15s; }
+.semaforo label:hover .badge { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); }
+.semaforo input:checked + .badge { box-shadow: 0 0 0 2px var(--destaque); }
+.semaforo input:focus-visible + .badge { outline: 2px dashed var(--cor-primaria); outline-offset: 4px; }
+.semaforo .badge-prio-verde { --destaque: var(--badge-ponto-verde); }
+.semaforo .badge-prio-amarelo { --destaque: var(--badge-ponto-amarelo); }
+.semaforo .badge-prio-vermelho { --destaque: var(--badge-ponto-vermelho); }
 
 /* ==========================================================================
    Minhas tarefas: pesquisa, filtros e ordenação

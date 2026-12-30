@@ -1,64 +1,51 @@
-<?php
-unset($_SESSION['triturador_sucesso'], $_SESSION['triturador_erro']);
-$usuId = (int) ($_SESSION['usuario_logado']['id'] ?? 0);
-?>
-
+<!-- Card header -->
 <div class="card-headers">
-    <h1><i class="bi bi-trash"></i> Triturador de papel</h1>
+    <h1>Triturador de papel</h1>
+    <p>Itens excluídos ficam aqui até serem restaurados ou triturados definitivamente.</p>
 </div>
 
+<!-- Breadcrumb -->
+<div class="breadcrumbs">
+    <p class="breadcrumbs-p">
+        <a class="breadcrumbs-a" href="index.php?controller=home&method=index">Home</a> &gt; Triturador de papel
+    </p>
+</div>
+
+<!-- Retorno das ações (exibido como toast pelo script.js) -->
 <?php if (!empty($mensagemSucesso)): ?>
-    <div class="alerta-sucesso" style="margin-bottom: 16px;">
-        <i class="bi bi-check-circle"></i> <?= htmlspecialchars($mensagemSucesso) ?>
-    </div>
+    <span data-toast="sucesso" hidden><?= htmlspecialchars($mensagemSucesso) ?></span>
 <?php endif; ?>
-
 <?php if (!empty($mensagemErro)): ?>
-    <div class="alerta-erro" style="margin-bottom: 16px;">
-        <i class="bi bi-exclamation-triangle"></i> <?= htmlspecialchars($mensagemErro) ?>
-    </div>
+    <span data-toast="erro" hidden><?= htmlspecialchars($mensagemErro) ?></span>
 <?php endif; ?>
 
-<div class="card-interativo triturador-toolbar">
-    <form method="GET" action="index.php" class="triturador-filtros">
+<!-- Barra de pesquisa e filtros -->
+<div class="card triturador-toolbar">
+    <form method="GET" action="index.php" class="barra-filtros" role="search">
         <input type="hidden" name="controller" value="triturador">
         <input type="hidden" name="method" value="triturador">
 
-        <div class="filtro-busca">
-            <i class="bi bi-search"></i>
-            <input
-                type="text"
-                name="busca"
-                placeholder="Buscar por título, descrição ou álbum..."
-                value="<?= htmlspecialchars($filtros['busca'] ?? '') ?>"
-            >
-        </div>
+        <input type="search" name="busca" class="filtro-busca" placeholder="Buscar por título, descrição ou álbum"
+               aria-label="Pesquisar itens excluídos" value="<?= htmlspecialchars($filtros['busca'] ?? '') ?>">
 
-        <select name="tipo" class="filtro-select">
+        <select name="tipo" aria-label="Tipo de item">
             <option value="" <?= ($filtros['tipo'] ?? '') === '' ? 'selected' : '' ?>>Todos os itens</option>
             <option value="tarefa" <?= ($filtros['tipo'] ?? '') === 'tarefa' ? 'selected' : '' ?>>Apenas tarefas</option>
             <option value="foto" <?= ($filtros['tipo'] ?? '') === 'foto' ? 'selected' : '' ?>>Apenas fotos</option>
         </select>
 
-        <select name="ordem" class="filtro-select">
+        <select name="ordem" aria-label="Ordem da lista">
             <option value="recente" <?= ($filtros['ordem'] ?? 'recente') === 'recente' ? 'selected' : '' ?>>Excluídos recentemente</option>
             <option value="antigo" <?= ($filtros['ordem'] ?? '') === 'antigo' ? 'selected' : '' ?>>Excluídos há mais tempo</option>
             <option value="nome" <?= ($filtros['ordem'] ?? '') === 'nome' ? 'selected' : '' ?>>Ordem alfabética</option>
         </select>
 
-        <button type="submit" class="btn-padrao">
-            <i class="bi bi-funnel"></i> Filtrar
-        </button>
-
-        <?php if (!empty($filtros['busca']) || !empty($filtros['tipo']) || ($filtros['ordem'] ?? 'recente') !== 'recente'): ?>
-            <a href="index.php?controller=triturador&method=triturador" class="btn-outline">
-                Limpar
-            </a>
-        <?php endif; ?>
+        <button type="submit">Pesquisar</button>
+        <a class="btn-padrao" href="index.php?controller=triturador&method=triturador">Limpar</a>
     </form>
 
     <?php if (!empty($itens)): ?>
-        <form method="POST" action="index.php?controller=triturador&method=esvaziar" onsubmit="return confirm('Tem certeza que deseja triturar TODOS os itens definitivamente? Esta ação não pode ser desfeita.');">
+        <form method="POST" action="index.php?controller=triturador&method=esvaziar" data-confirmar="modal-esvaziar">
             <button type="submit" class="btn-perigo">
                 <i class="bi bi-fire"></i> Esvaziar triturador
             </button>
@@ -67,15 +54,15 @@ $usuId = (int) ($_SESSION['usuario_logado']['id'] ?? 0);
 </div>
 
 <?php if (empty($itens)): ?>
-    <div class="card-interativo triturador-vazio">
+    <div class="card estado-vazio">
         <i class="bi bi-recycle"></i>
-        <h3>O triturador está vazio</h3>
+        <h2 class="titulo-secao">O triturador está vazio</h2>
         <p>Itens excluídos em Minhas Tarefas ou Meu Espaço aparecerão aqui para restauração ou exclusão definitiva.</p>
     </div>
 <?php else: ?>
-    <div class="triturador-lista">
+    <div class="card triturador-lista">
         <?php foreach ($itens as $item): ?>
-            <div class="card-interativo triturador-item">
+            <div class="triturador-item">
                 <div class="triturador-item-info">
                     <div class="triturador-icone">
                         <?php if ($item['tipo_item'] === 'foto'): ?>
@@ -91,7 +78,7 @@ $usuId = (int) ($_SESSION['usuario_logado']['id'] ?? 0);
 
                     <div class="triturador-texto">
                         <div class="triturador-titulo-linha">
-                            <span class="triturador-badge <?= $item['tipo_item'] === 'foto' ? 'badge-foto' : 'badge-tarefa' ?>">
+                            <span class="badge <?= $item['tipo_item'] === 'foto' ? 'badge-roxo' : 'badge-azul' ?>">
                                 <?= $item['tipo_item'] === 'foto' ? 'Foto' : 'Tarefa' ?>
                             </span>
                             <strong><?= htmlspecialchars($item['titulo'] ?? 'Sem título') ?></strong>
@@ -115,12 +102,12 @@ $usuId = (int) ($_SESSION['usuario_logado']['id'] ?? 0);
                     <form method="POST" action="index.php?controller=triturador&method=restaurar">
                         <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
                         <input type="hidden" name="tipo" value="<?= htmlspecialchars($item['tipo_item']) ?>">
-                        <button type="submit" class="btn-padrao" title="Restaurar para o local original">
+                        <button type="submit" title="Restaurar para o local original">
                             <i class="bi bi-arrow-counterclockwise"></i> Restaurar
                         </button>
                     </form>
 
-                    <form method="POST" action="index.php?controller=triturador&method=triturar" onsubmit="return confirm('Triturar definitivamente este item? Não será possível recuperá-lo.');">
+                    <form method="POST" action="index.php?controller=triturador&method=triturar" data-confirmar="modal-triturar">
                         <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
                         <input type="hidden" name="tipo" value="<?= htmlspecialchars($item['tipo_item']) ?>">
                         <button type="submit" class="btn-perigo" title="Excluir definitivamente">
@@ -132,3 +119,21 @@ $usuId = (int) ($_SESSION['usuario_logado']['id'] ?? 0);
         <?php endforeach; ?>
     </div>
 <?php endif; ?>
+
+<!-- Modais de confirmação (copiados para o modal do layout pelo script.js) -->
+<template id="modal-esvaziar">
+    <?php
+    $tituloModal = 'Esvaziar o triturador?';
+    $textoModal = 'Todos os itens serão excluídos definitivamente. Esta ação não pode ser desfeita.';
+    $rotuloConfirmar = 'Triturar tudo';
+    require __DIR__ . '/../partials/confirmacaoModal.php';
+    ?>
+</template>
+<template id="modal-triturar">
+    <?php
+    $tituloModal = 'Triturar este item?';
+    $textoModal = 'O item será excluído definitivamente e não poderá ser recuperado.';
+    $rotuloConfirmar = 'Triturar';
+    require __DIR__ . '/../partials/confirmacaoModal.php';
+    ?>
+</template>

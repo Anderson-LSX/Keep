@@ -7,9 +7,7 @@
 
 <!-- aviso de erro de autenticação -->
 <?php if (!empty($erro)): ?>
-    <div class="msg-erro msg-erro-topo">
-        &#9888; <?= htmlspecialchars($erro) ?>
-    </div>
+    <span data-toast="erro" hidden><?= htmlspecialchars($erro) ?></span>
 <?php endif; ?>
 
 <!-- Container para centralizar o conteúdo na tela -->

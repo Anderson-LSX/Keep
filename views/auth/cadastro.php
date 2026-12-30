@@ -37,9 +37,7 @@ $aceitaTermosChecked = $dadosParaView['aceitaTermosChecked'] ?? '';  // Estado d
 
         <!-- Exibe a mensagem principal de erro, se existir -->
         <?php if ($erroPrincipal): ?>
-            <p class="msg-erro msg-erro-form">
-                <?= htmlspecialchars($erroPrincipal) ?>
-            </p>
+            <span data-toast="erro" hidden><?= htmlspecialchars($erroPrincipal) ?></span>
         <?php endif; ?>
 
         <!-- Formulário de cadastro que envia os dados para o método cadastroSubmit do controller auth -->

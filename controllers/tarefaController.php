@@ -91,6 +91,9 @@ class tarefaController {
             $porPagina = 10;
         }
 
+        // Aba escolhida: tabela (padrão) ou board (kanban)
+        $visao = ($_GET['visao'] ?? '') === 'board' ? 'board' : 'tabela';
+
         // Filtros e ordenação vindos da URL (somente valores previstos)
         $escolher = function ($chave, array $validos, $padrao = '') {
             $valor = $_GET[$chave] ?? '';
@@ -105,15 +108,24 @@ class tarefaController {
         $ordem = $escolher('ordem', ['titulo', 'tipo', 'vencimento', 'prioridade', 'status', 'inicio', 'realizacao'], 'vencimento');
         $direcao = $escolher('dir', ['asc', 'desc'], 'asc');
 
+        // No board o status é a própria coluna, então não filtra por ele
+        if ($visao === 'board') {
+            $filtros['status'] = '';
+        }
+
         $totalTarefas = $tarefaModel->contarTarefasPorUsuario((int) $usu_id, $filtros);
         $totalPaginas = max(1, (int) ceil($totalTarefas / $porPagina));
         $paginaAtual = max(1, (int) ($_GET['pagina'] ?? 1));
         $paginaAtual = min($paginaAtual, $totalPaginas);
         $offset = ($paginaAtual - 1) * $porPagina;
 
-        $tarefas = $tarefaModel->listarTarefasPaginadas((int) $usu_id, $porPagina, $offset, $filtros, $ordem, $direcao);
+        // O board mostra todas as tarefas de uma vez, por vencimento, sem paginação
+        $tarefas = $visao === 'board'
+            ? $tarefaModel->listarTarefasPaginadas((int) $usu_id, $totalTarefas, 0, $filtros)
+            : $tarefaModel->listarTarefasPaginadas((int) $usu_id, $porPagina, $offset, $filtros, $ordem, $direcao);
 
         return [
+            'visao' => $visao,
             'tarefas' => $tarefas,
             'paginaAtual' => $paginaAtual,
             'totalPaginas' => $totalPaginas,
@@ -125,6 +137,32 @@ class tarefaController {
             'direcao' => $direcao,
             'tipos' => $tarefaModel->listarTiposPorUsuario((int) $usu_id)
         ];
+    }
+
+    // ===================== BOARD (KANBAN) =====================
+
+    // Troca só o status, ao mover um card de coluna (via fetch). Responde em JSON.
+    // ATRASADA não está em STATUS: é definida pelo sistema, não pelo usuário.
+    public function atualizarStatus() {
+        header('Content-Type: application/json; charset=utf-8');
+
+        $taskId = $_POST['task_id'] ?? null;
+        $status = $this->normalizarStatus($_POST['status'] ?? '');
+        $ok = $_SERVER['REQUEST_METHOD'] === 'POST'
+            && !empty($_POST['status'])
+            && in_array($status, self::STATUS, true)
+            && $this->buscarTarefaDoUsuario($taskId) !== null;
+        $mensagem = $ok ? '' : 'Status ou tarefa inválidos.';
+
+        if ($ok) {
+            $tarefaModel = new tarefaModel();
+            $resultado = $tarefaModel->atualizarStatus((int) $taskId, (int) $_SESSION['usuario_id'], $status);
+            $ok = $resultado['sucesso'];
+            $mensagem = $resultado['erro'] ?? '';
+        }
+
+        echo json_encode(['ok' => $ok, 'mensagem' => $mensagem], JSON_INVALID_UTF8_SUBSTITUTE);
+        exit;
     }
 
     // Busca a tarefa do usuário logado. Retorna o array com chaves minúsculas ou null.

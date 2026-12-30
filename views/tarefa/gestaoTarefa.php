@@ -19,6 +19,8 @@ $filtros = $filtros ?? ['busca' => '', 'status' => '', 'prioridade' => '', 'tipo
 $ordem = $ordem ?? 'vencimento';
 $direcao = $direcao ?? 'asc';
 $porPagina = $porPagina ?? 10;
+$visao = $visao ?? 'tabela';
+$ehBoard = $visao === 'board';
 
 // Parâmetros que paginação e ordenação precisam manter
 $parametros = array_filter($filtros, 'strlen') + ['ordem' => $ordem, 'dir' => $direcao, 'por_pagina' => $porPagina];
@@ -43,11 +45,34 @@ $listas = [
     'tipo'       => ['Todos os tipos', array_combine($tipos ?? [], $tipos ?? [])]
 ];
 ?>
-<div class="card">
+<?php
+if ($ehBoard) {
+    unset($listas['status']); // as colunas do board já são os status
+}
+// Endereço de cada aba, mantendo os filtros aplicados
+$urlAba = function ($aba) use ($filtros) {
+    $query = ['controller' => 'tarefa', 'method' => 'gestaoTarefa'] + array_filter($filtros, 'strlen');
+    if ($aba === 'board') {
+        unset($query['status']);
+        $query['visao'] = 'board';
+    }
+    return htmlspecialchars('index.php?' . http_build_query($query));
+};
+?>
+<!-- Abas: só a selecionada se une ao card -->
+<nav class="abas-visao" aria-label="Visões das tarefas">
+    <a class="aba-visao<?= $ehBoard ? '' : ' ativa' ?>" href="<?= $urlAba('tabela') ?>"<?= $ehBoard ? '' : ' aria-current="page"' ?>>Visão em tabela</a>
+    <a class="aba-visao<?= $ehBoard ? ' ativa' : '' ?>" href="<?= $urlAba('board') ?>"<?= $ehBoard ? ' aria-current="page"' : '' ?>>Meu board</a>
+</nav>
+
+<div class="card card-abas">
 <!-- Barra de pesquisa e filtros -->
 <form class="barra-filtros" method="GET" action="index.php" role="search">
     <input type="hidden" name="controller" value="tarefa">
     <input type="hidden" name="method" value="gestaoTarefa">
+    <?php if ($ehBoard): ?>
+        <input type="hidden" name="visao" value="board">
+    <?php endif; ?>
     <input type="hidden" name="ordem" value="<?= htmlspecialchars($ordem) ?>">
     <input type="hidden" name="dir" value="<?= htmlspecialchars($direcao) ?>">
     <input type="hidden" name="por_pagina" value="<?= (int) $porPagina ?>">
@@ -65,9 +90,12 @@ $listas = [
     <?php endforeach; ?>
 
     <button type="submit">Pesquisar</button>
-    <a class="btn-padrao" href="index.php?controller=tarefa&method=gestaoTarefa">Limpar</a>
+    <a class="btn-padrao" href="index.php?controller=tarefa&method=gestaoTarefa<?= $ehBoard ? '&amp;visao=board' : '' ?>">Limpar</a>
 </form>
 
+<?php if ($ehBoard): ?>
+    <?php require __DIR__ . '/board.php'; ?>
+<?php else: ?>
 <!-- Tabela para gestão de tarefas -->
 <table class="tabela-tarefas">
     <thead>
@@ -113,6 +141,7 @@ $listas = [
         <?php endif; ?>
     </tbody>
 </table>
+<?php endif; ?>
 </div>
 
 <?php
@@ -124,7 +153,7 @@ $opcoesPorPagina = $opcoesPorPagina ?? [5, 10, 20, 50];
 $inicio = $totalTarefas > 0 ? (($paginaAtual - 1) * $porPagina) + 1 : 0;
 $fim = min($paginaAtual * $porPagina, $totalTarefas);
 ?>
-<?php if ($totalTarefas > 0): ?>
+<?php if (!$ehBoard && $totalTarefas > 0): ?>
     <div class="paginacao-barra">
         <div class="paginacao-por-pagina">
             <label for="selectPorPagina">Resultados por página</label>

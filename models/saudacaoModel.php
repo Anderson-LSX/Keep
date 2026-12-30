@@ -2,7 +2,7 @@
 // Frases da saudação dinâmica: estoque no banco, abastecido pelo Gemini.
 class saudacaoModel {
     private const MINIMO = 3;     // abaixo disso (para o momento atual) pede um novo lote
-    private const PAUSA  = 0;   // segundos entre duas tentativas, para não gastar requisições
+    private const PAUSA  = 10;  // segundos entre duas tentativas, para não gastar requisições
     private $conn;
 
     public function __construct() {
@@ -84,7 +84,7 @@ class saudacaoModel {
         $trava = sys_get_temp_dir() . '/2doit_saudacoes';
         clearstatcache();
         if (is_file($trava) && time() - filemtime($trava) < self::PAUSA) {
-            return 'Houve uma tentativa há pouco. Aguarde alguns minutos.';
+            return 'Houve uma tentativa há pouco. Aguarde alguns segundos.';
         }
         touch($trava);
 

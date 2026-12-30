@@ -26,12 +26,17 @@ class espacoController {
             }
         }
 
+        // Mensagens de uma só exibição: lidas e removidas da sessão antes de ir para a view
+        $mensagemSucesso = $_SESSION['espaco_sucesso'] ?? null;
+        $mensagemErro = $_SESSION['espaco_erro'] ?? null;
+        unset($_SESSION['espaco_sucesso'], $_SESSION['espaco_erro']);
+
         return [
             'albuns' => $albuns,
             'albumSelecionado' => $albumSelecionado,
             'fotos' => $fotos,
-            'mensagemSucesso' => $_SESSION['espaco_sucesso'] ?? null,
-            'mensagemErro' => $_SESSION['espaco_erro'] ?? null,
+            'mensagemSucesso' => $mensagemSucesso,
+            'mensagemErro' => $mensagemErro,
         ];
     }
 

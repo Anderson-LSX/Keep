@@ -22,11 +22,16 @@ class trituradorController {
 
         $itens = $this->model->listarItensExcluidos($usu_id, $filtros);
 
+        // Mensagens de uma só exibição: lidas e removidas da sessão antes de ir para a view
+        $mensagemSucesso = $_SESSION['triturador_sucesso'] ?? null;
+        $mensagemErro = $_SESSION['triturador_erro'] ?? null;
+        unset($_SESSION['triturador_sucesso'], $_SESSION['triturador_erro']);
+
         return [
             'itens' => $itens,
             'filtros' => $filtros,
-            'mensagemSucesso' => $_SESSION['triturador_sucesso'] ?? null,
-            'mensagemErro' => $_SESSION['triturador_erro'] ?? null,
+            'mensagemSucesso' => $mensagemSucesso,
+            'mensagemErro' => $mensagemErro,
         ];
     }
 

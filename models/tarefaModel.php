@@ -239,6 +239,50 @@ public function atualizarTarefa(array $dados): array {
     }
 }
 
+// Atualiza somente o status (board). A data de realização segue a mesma regra de atualizarTarefa()
+public function atualizarStatus(int $task_id, int $usu_id, string $status): array {
+    try {
+        $concluida = $status === 'CONCLUÍDA';
+        $dataRealizacao = $concluida ? 'COALESCE(TASK_DATAREALIZACAO, :agora)' : 'NULL';
+
+        // Guarda os valores atuais para desfazer caso o banco não aceite o novo status
+        $anterior = $this->pdo->prepare("SELECT TASK_STATUS, TASK_DATAREALIZACAO FROM TAREFAS WHERE TASK_ID = :task_id AND USU_ID = :usu_id");
+        $anterior->execute([':task_id' => $task_id, ':usu_id' => $usu_id]);
+        $antes = $anterior->fetch(PDO::FETCH_ASSOC);
+
+        $stmt = $this->pdo->prepare("
+            UPDATE TAREFAS
+            SET TASK_STATUS = :status, TASK_DATAREALIZACAO = $dataRealizacao
+            WHERE TASK_ID = :task_id AND USU_ID = :usu_id AND TASK_EXCLUIDA = 0
+        ");
+
+        $parametros = [':status' => $status, ':task_id' => $task_id, ':usu_id' => $usu_id];
+        if ($concluida) {
+            $parametros[':agora'] = (new DateTime('now', new DateTimeZone('America/Sao_Paulo')))->format('Y-m-d H:i:s');
+        }
+
+        $stmt->execute($parametros);
+
+        // Confere o que ficou gravado: o banco pode aceitar o UPDATE e guardar outro valor
+        $conferir = $this->pdo->prepare("SELECT TASK_STATUS FROM TAREFAS WHERE TASK_ID = :task_id AND USU_ID = :usu_id");
+        $conferir->execute([':task_id' => $task_id, ':usu_id' => $usu_id]);
+        $gravado = (string) $conferir->fetchColumn();
+
+        // Compara sem diferenciar maiúsculas nem acento ('concluida' e 'CONCLUÍDA' são o mesmo status)
+        $normalizar = function ($valor) { return strtoupper(strtr($valor, ['í' => 'i', 'Í' => 'I'])); };
+        if ($normalizar($gravado) !== $normalizar($status)) {
+            if ($antes) {
+                $desfazer = $this->pdo->prepare("UPDATE TAREFAS SET TASK_STATUS = :status, TASK_DATAREALIZACAO = :data WHERE TASK_ID = :task_id AND USU_ID = :usu_id");
+                $desfazer->execute([':status' => $antes['TASK_STATUS'], ':data' => $antes['TASK_DATAREALIZACAO'], ':task_id' => $task_id, ':usu_id' => $usu_id]);
+            }
+            return ['sucesso' => false, 'erro' => "O banco guardou '$gravado' em vez de '$status'."];
+        }
+        return ['sucesso' => true];
+    } catch (PDOException $e) {
+        return ['sucesso' => false, 'erro' => 'Erro no banco: ' . $e->getMessage()];
+    }
+}
+
 public function apagarTarefa($taskId, $usu_id): array {
     try {
         $sql = "UPDATE TAREFAS SET TASK_EXCLUIDA = 1, TASK_DATA_EXCLUSAO = NOW() WHERE TASK_ID = :task_id AND USU_ID = :usu_id AND TASK_EXCLUIDA = 0";

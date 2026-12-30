@@ -2,7 +2,6 @@
 // Modal de confirmação para apagar uma tarefa.
 // Carregado via fetch pelo script.js (abrirModalApagar) e injetado no #modalContent do layout.
 if (!empty($dadosParaView['erro'])) {
-    $tituloModal = 'Apagar tarefa';
     require __DIR__ . '/mensagemModal.php';
     return;
 }

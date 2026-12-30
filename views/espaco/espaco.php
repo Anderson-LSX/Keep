@@ -1,45 +1,56 @@
-<?php
-unset($_SESSION['espaco_sucesso'], $_SESSION['espaco_erro']);
-?>
-
+<!-- Card header -->
 <div class="card-headers">
-    <h1><i class="bi bi-card-image"></i> Meu espaço</h1>
+    <h1>Meu espaço</h1>
+    <p>Organize suas fotos em álbuns.</p>
 </div>
 
-<?php if (!empty($mensagemSucesso)): ?>
-    <div class="alerta-tema" style="margin-bottom: 16px;">
-        <i class="bi bi-check-circle"></i> <?= htmlspecialchars($mensagemSucesso) ?>
-    </div>
-<?php endif; ?>
+<!-- Breadcrumb -->
+<div class="breadcrumbs">
+    <p class="breadcrumbs-p">
+        <a class="breadcrumbs-a" href="index.php?controller=home&method=index">Home</a> &gt;
+        <?php if ($albumSelecionado === null): ?>
+            Meu espaço
+        <?php else: ?>
+            <a class="breadcrumbs-a" href="index.php?controller=espaco&method=espaco">Meu espaço</a> &gt;
+            <?= htmlspecialchars($albumSelecionado['ALB_NOME']) ?>
+        <?php endif; ?>
+    </p>
+</div>
 
+<!-- Retorno das ações (exibido como toast pelo script.js) -->
+<?php if (!empty($mensagemSucesso)): ?>
+    <span data-toast="sucesso" hidden><?= htmlspecialchars($mensagemSucesso) ?></span>
+<?php endif; ?>
 <?php if (!empty($mensagemErro)): ?>
-    <div class="alerta-tema alerta-tema-erro" style="margin-bottom: 16px;">
-        <i class="bi bi-exclamation-triangle"></i> <?= htmlspecialchars($mensagemErro) ?>
-    </div>
+    <span data-toast="erro" hidden><?= htmlspecialchars($mensagemErro) ?></span>
 <?php endif; ?>
 
 <?php if ($albumSelecionado === null): ?>
-    <div class="card-interativo espaco-criar-album">
-        <h3><i class="bi bi-folder-plus"></i> Criar novo álbum</h3>
-        <form method="POST" action="index.php?controller=espaco&method=criarAlbum" class="espaco-form-inline">
+    <!-- Criar álbum -->
+    <div class="card">
+        <h2 class="titulo-secao">Criar novo álbum</h2>
+        <form method="POST" action="index.php?controller=espaco&method=criarAlbum" class="barra-filtros">
             <input type="text" name="nome" placeholder="Nome do álbum (ex: Viagem 2026)" required maxlength="150">
             <input type="text" name="descricao" placeholder="Descrição opcional">
-            <button type="submit" class="btn-padrao">
+            <button type="submit">
                 <i class="bi bi-plus-lg"></i> Criar álbum
             </button>
         </form>
     </div>
 
     <?php if (empty($albuns)): ?>
-        <div class="card-interativo triturador-vazio">
+        <div class="card estado-vazio">
             <i class="bi bi-images"></i>
-            <h3>Nenhum álbum criado ainda</h3>
+            <h2 class="titulo-secao">Nenhum álbum criado ainda</h2>
             <p>Crie seu primeiro álbum acima para começar a guardar suas fotos!</p>
         </div>
     <?php else: ?>
+        <!-- Grade de álbuns -->
+        <div class="card">
+        <h2 class="titulo-secao">Álbuns</h2>
         <div class="espaco-grid-albuns">
             <?php foreach ($albuns as $album): ?>
-                <a href="index.php?controller=espaco&method=espaco&album=<?= (int) $album['ALB_ID'] ?>" class="card-interativo espaco-album-card">
+                <a href="index.php?controller=espaco&method=espaco&album=<?= (int) $album['ALB_ID'] ?>" class="espaco-album-card">
                     <div class="espaco-album-capa">
                         <?php if (!empty($album['capa_id'])): ?>
                             <img src="index.php?controller=espaco&method=verFoto&id=<?= (int) $album['capa_id'] ?>" alt="<?= htmlspecialchars($album['ALB_NOME']) ?>">
@@ -56,18 +67,25 @@ unset($_SESSION['espaco_sucesso'], $_SESSION['espaco_erro']);
                 </a>
             <?php endforeach; ?>
         </div>
+        </div>
     <?php endif; ?>
 
 <?php else: ?>
-    <div class="card-interativo espaco-album-header">
+    <!-- Dados e ações do álbum -->
+    <div class="card">
+        <h2 class="titulo-secao"><?= htmlspecialchars($albumSelecionado['ALB_NOME']) ?></h2>
+        <?php if (!empty($albumSelecionado['ALB_DESCRICAO'])): ?>
+            <p><?= htmlspecialchars($albumSelecionado['ALB_DESCRICAO']) ?></p>
+        <?php endif; ?>
+
         <div class="espaco-album-header-top">
-            <a href="index.php?controller=espaco&method=espaco" class="btn-outline">
+            <a href="index.php?controller=espaco&method=espaco" class="btn-padrao">
                 <i class="bi bi-arrow-left"></i> Voltar aos álbuns
             </a>
-            <button type="button" class="btn-outline" onclick="document.getElementById('form-renomear-album').classList.toggle('oculto')">
+            <button type="button" class="btn-outline" data-acao="alternar-renomear-album">
                 <i class="bi bi-pencil"></i> Renomear álbum
             </button>
-            <form method="POST" action="index.php?controller=espaco&method=apagarAlbum" onsubmit="return confirm('Tem certeza que deseja apagar este álbum? As fotos dele serão enviadas para o Triturador de Papel.');" style="display:inline;">
+            <form method="POST" action="index.php?controller=espaco&method=apagarAlbum" data-confirmar="modal-apagar-album">
                 <input type="hidden" name="alb_id" value="<?= (int) $albumSelecionado['ALB_ID'] ?>">
                 <button type="submit" class="btn-perigo">
                     <i class="bi bi-trash"></i> Apagar álbum
@@ -75,46 +93,47 @@ unset($_SESSION['espaco_sucesso'], $_SESSION['espaco_erro']);
             </form>
         </div>
 
-        <h2 style="margin-top: 12px;"><?= htmlspecialchars($albumSelecionado['ALB_NOME']) ?></h2>
-        <?php if (!empty($albumSelecionado['ALB_DESCRICAO'])): ?>
-            <p style="opacity: 0.85; margin-top: 4px;"><?= htmlspecialchars($albumSelecionado['ALB_DESCRICAO']) ?></p>
-        <?php endif; ?>
-
-        <form id="form-renomear-album" method="POST" action="index.php?controller=espaco&method=renomearAlbum" class="espaco-form-inline oculto" style="margin-top: 14px;">
+        <form id="form-renomear-album" method="POST" action="index.php?controller=espaco&method=renomearAlbum" class="barra-filtros espaco-renomear oculto">
             <input type="hidden" name="alb_id" value="<?= (int) $albumSelecionado['ALB_ID'] ?>">
             <input type="text" name="nome" value="<?= htmlspecialchars($albumSelecionado['ALB_NOME']) ?>" required maxlength="150" placeholder="Novo nome do álbum">
             <input type="text" name="descricao" value="<?= htmlspecialchars($albumSelecionado['ALB_DESCRICAO'] ?? '') ?>" placeholder="Descrição">
-            <button type="submit" class="btn-padrao">Salvar alterações</button>
+            <button type="submit">Salvar alterações</button>
         </form>
     </div>
 
-    <div class="card-interativo espaco-upload-box">
-        <h3><i class="bi bi-cloud-upload"></i> Enviar fotos para este álbum</h3>
-        <form method="POST" action="index.php?controller=espaco&method=uploadFoto" enctype="multipart/form-data" class="espaco-form-inline">
+    <!-- Envio de fotos -->
+    <div class="card">
+        <h2 class="titulo-secao">Enviar fotos para este álbum</h2>
+        <form method="POST" action="index.php?controller=espaco&method=uploadFoto" enctype="multipart/form-data" class="barra-filtros">
             <input type="hidden" name="alb_id" value="<?= (int) $albumSelecionado['ALB_ID'] ?>">
             <input type="text" name="titulo" placeholder="Legenda opcional">
             <input type="file" name="fotos[]" accept="image/jpeg,image/png,image/gif,image/webp" multiple required>
-            <button type="submit" class="btn-padrao">
+            <button type="submit">
                 <i class="bi bi-upload"></i> Enviar foto(s)
             </button>
         </form>
     </div>
 
     <?php if (empty($fotos)): ?>
-        <div class="card-interativo triturador-vazio">
+        <div class="card estado-vazio">
             <i class="bi bi-camera"></i>
-            <h3>Este álbum ainda não tem fotos</h3>
+            <h2 class="titulo-secao">Este álbum ainda não tem fotos</h2>
             <p>Use o formulário acima para enviar suas imagens.</p>
         </div>
     <?php else: ?>
+        <!-- Grade de fotos -->
+        <div class="card">
+        <h2 class="titulo-secao">Fotos</h2>
         <div class="espaco-grid-fotos">
             <?php foreach ($fotos as $idx => $foto): ?>
                 <?php $src = "index.php?controller=espaco&method=verFoto&id=" . (int) $foto['FOTO_ID']; ?>
-                <div class="card-interativo espaco-foto-card">
+                <div class="espaco-foto-card">
                     <button
                         type="button"
                         class="espaco-foto-link"
-                        onclick="abrirLightbox(<?= (int) $idx ?>)"
+                        data-acao="abrir-foto"
+                        data-indice="<?= (int) $idx ?>"
+                        data-titulo="<?= htmlspecialchars($foto['FOTO_TITULO'] ?: 'Sem legenda') ?>"
                         title="Visualizar foto"
                     >
                         <img src="<?= $src ?>" alt="<?= htmlspecialchars($foto['FOTO_TITULO'] ?? 'Foto') ?>">
@@ -123,9 +142,9 @@ unset($_SESSION['espaco_sucesso'], $_SESSION['espaco_erro']);
                         <span class="espaco-foto-titulo" title="<?= htmlspecialchars($foto['FOTO_TITULO'] ?? '') ?>">
                             <?= htmlspecialchars($foto['FOTO_TITULO'] ?: 'Sem legenda') ?>
                         </span>
-                        <form method="POST" action="index.php?controller=espaco&method=apagarFoto" onsubmit="return confirm('Mover esta foto para o Triturador de Papel?');">
+                        <form method="POST" action="index.php?controller=espaco&method=apagarFoto" data-confirmar="modal-apagar-foto">
                             <input type="hidden" name="foto_id" value="<?= (int) $foto['FOTO_ID'] ?>">
-                            <button type="submit" class="btn-perigo btn-icone" title="Mover para o triturador">
+                            <button type="submit" class="btn apagar" title="Mover para o triturador">
                                 <i class="bi bi-trash"></i>
                             </button>
                         </form>
@@ -133,68 +152,38 @@ unset($_SESSION['espaco_sucesso'], $_SESSION['espaco_erro']);
                 </div>
             <?php endforeach; ?>
         </div>
-
-        <!-- Lightbox / Carrossel de Fotos -->
-        <div id="espaco-lightbox" class="espaco-lightbox oculto" role="dialog" aria-modal="true">
-            <button type="button" class="lightbox-fechar" onclick="fecharLightbox()" title="Fechar (Esc)">
-                <i class="bi bi-x-lg"></i>
-            </button>
-            <button type="button" class="lightbox-nav lightbox-prev" onclick="navegarLightbox(-1)" title="Anterior (←)">
-                <i class="bi bi-chevron-left"></i>
-            </button>
-            <div class="lightbox-conteudo">
-                <img id="lightbox-img" src="" alt="">
-                <div class="lightbox-legenda">
-                    <span id="lightbox-titulo"></span>
-                    <span id="lightbox-contador"></span>
-                </div>
-            </div>
-            <button type="button" class="lightbox-nav lightbox-next" onclick="navegarLightbox(1)" title="Próxima (→)">
-                <i class="bi bi-chevron-right"></i>
-            </button>
         </div>
 
-        <script>
-            const fotosAlbum = <?= json_encode(array_map(function ($f) {
-                return [
-                    'src' => 'index.php?controller=espaco&method=verFoto&id=' . (int) $f['FOTO_ID'],
-                    'titulo' => $f['FOTO_TITULO'] ?: 'Sem legenda'
-                ];
-            }, $fotos), JSON_UNESCAPED_UNICODE) ?>;
-
-            let indiceAtual = 0;
-
-            function abrirLightbox(indice) {
-                indiceAtual = indice;
-                atualizarLightbox();
-                document.getElementById('espaco-lightbox').classList.remove('oculto');
-            }
-
-            function fecharLightbox() {
-                document.getElementById('espaco-lightbox').classList.add('oculto');
-            }
-
-            function navegarLightbox(direcao) {
-                if (!fotosAlbum.length) return;
-                indiceAtual = (indiceAtual + direcao + fotosAlbum.length) % fotosAlbum.length;
-                atualizarLightbox();
-            }
-
-            function atualizarLightbox() {
-                const foto = fotosAlbum[indiceAtual];
-                document.getElementById('lightbox-img').src = foto.src;
-                document.getElementById('lightbox-img').alt = foto.titulo;
-                document.getElementById('lightbox-titulo').textContent = foto.titulo;
-                document.getElementById('lightbox-contador').textContent = (indiceAtual + 1) + ' / ' + fotosAlbum.length;
-            }
-
-            document.addEventListener('keydown', function (e) {
-                const lb = document.getElementById('espaco-lightbox');
-                if (!lb || lb.classList.contains('oculto')) return;
-                if (e.key === 'Escape') fecharLightbox();
-                if (e.key === 'ArrowLeft') navegarLightbox(-1);
-                if (e.key === 'ArrowRight') navegarLightbox(1);
-            });
-        </script>
+        <!-- Visualizador de fotos (copiado para o modal do layout pelo script.js) -->
+        <template id="modal-foto">
+            <span class="modal-fechar" data-fechar-modal title="Fechar (Esc)">X</span>
+            <div class="modal-form modal-foto">
+                <h2 id="foto-titulo"></h2>
+                <img id="foto-imagem" alt="">
+                <div class="modal-foto-nav">
+                    <button type="button" data-acao="foto-anterior" title="Anterior (←)"><i class="bi bi-chevron-left"></i> Anterior</button>
+                    <span id="foto-contador"></span>
+                    <button type="button" data-acao="foto-proxima" title="Próxima (→)">Próxima <i class="bi bi-chevron-right"></i></button>
+                </div>
+            </div>
+        </template>
     <?php endif; ?>
 <?php endif; ?>
+
+<!-- Modais de confirmação (copiados para o modal do layout pelo script.js) -->
+<template id="modal-apagar-album">
+    <?php
+    $tituloModal = 'Apagar este álbum?';
+    $textoModal = 'As fotos dele serão enviadas para o Triturador de Papel.';
+    $rotuloConfirmar = 'Apagar álbum';
+    require __DIR__ . '/../partials/confirmacaoModal.php';
+    ?>
+</template>
+<template id="modal-apagar-foto">
+    <?php
+    $tituloModal = 'Mover foto para o triturador?';
+    $textoModal = 'A foto poderá ser restaurada depois no Triturador de Papel.';
+    $rotuloConfirmar = 'Mover';
+    require __DIR__ . '/../partials/confirmacaoModal.php';
+    ?>
+</template>

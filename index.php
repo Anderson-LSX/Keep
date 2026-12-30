@@ -78,6 +78,7 @@ $rotasSomenteModal = [
     'tarefa/detalhesTarefa'        => 'index.php?controller=tarefa&method=gestaoTarefa',
     'tarefa/editarTarefa'          => 'index.php?controller=tarefa&method=gestaoTarefa',
     'tarefa/atualizar'             => 'index.php?controller=tarefa&method=gestaoTarefa',
+    'tarefa/atualizarStatus'       => 'index.php?controller=tarefa&method=gestaoTarefa',
     'tarefa/confirmarApagarTarefa' => 'index.php?controller=tarefa&method=gestaoTarefa',
     'tarefa/apagarTarefa'          => 'index.php?controller=tarefa&method=gestaoTarefa',
     'definicoes/apagarConta'       => 'index.php?controller=definicoes&method=definicoes',

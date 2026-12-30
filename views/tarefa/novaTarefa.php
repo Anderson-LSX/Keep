@@ -6,9 +6,7 @@
 
 <!-- Mensagem de erro, se existir -->
 <?php if (!empty($dadosParaView['erro'])): ?>
-    <div class="msg-erro msg-erro-form">
-        <?= htmlspecialchars($dadosParaView['erro']) ?>
-    </div>
+    <span data-toast="erro" hidden><?= htmlspecialchars($dadosParaView['erro']) ?></span>
 <?php endif; ?>
 
 <!-- Formulário de Nova Tarefa -->
@@ -26,19 +24,14 @@
 
     <!-- Campo: Prioridade da Tarefa -->
     <label>Prioridade*</label><br>
-    <div class="radiobox-modais">
-        <label>
-            <input type="radio" name="prioridade" value="baixa" <?= (isset($dadosParaView['prioridadePadrao']) && strtolower($dadosParaView['prioridadePadrao']) === 'baixa') ? 'checked' : '' ?>>
-            Baixa
-        </label>
-        <label>
-            <input type="radio" name="prioridade" value="média" <?= (isset($dadosParaView['prioridadePadrao']) && strtolower($dadosParaView['prioridadePadrao']) === 'média') ? 'checked' : '' ?>>
-            Média
-        </label>
-        <label>
-            <input type="radio" name="prioridade" value="alta" <?= (isset($dadosParaView['prioridadePadrao']) && strtolower($dadosParaView['prioridadePadrao']) === 'alta') ? 'checked' : '' ?>>
-            Alta
-        </label>
+    <!-- Semáforo: o radio continua no formulário, mas quem aparece é a badge -->
+    <div class="semaforo" role="radiogroup" aria-label="Prioridade">
+        <?php foreach (['baixa' => 'verde', 'média' => 'amarelo', 'alta' => 'vermelho'] as $valor => $cor): ?>
+            <label>
+                <input type="radio" name="prioridade" value="<?= $valor ?>"<?= strtolower($dadosParaView['prioridadePadrao'] ?? '') === $valor ? ' checked' : '' ?>>
+                <span class="badge badge-prio badge-prio-<?= $cor ?>"><?= ucfirst($valor) ?></span>
+            </label>
+        <?php endforeach; ?>
     </div>
 
     <!-- Campo: Data de Vencimento -->
